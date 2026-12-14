@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { EMAIL, FACEBOOK, GITHUB, PHONE } from '../data/content'
+import { useSplitReveal } from '../lib/motion'
 
 const SITEKEY = 'b84894c6-7d5c-46a6-b7fc-6188827889ba'
 const MAX = 2500
@@ -31,6 +32,8 @@ export default function Contact() {
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [status, setStatus] = useState<{ kind: 'idle' | 'sending' | 'sent' | 'error'; text?: string }>({ kind: 'idle' })
   const box = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useSplitReveal(heading, { type: 'chars' })
   const widget = useRef<string | null>(null)
   const errors = validate(f)
 
@@ -43,7 +46,7 @@ export default function Contact() {
       obs.disconnect()
       loadCaptcha().then(h => {
         if (widget.current === null && box.current)
-          widget.current = h.render(box.current, { sitekey: SITEKEY, theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light' })
+          widget.current = h.render(box.current, { sitekey: SITEKEY, theme: document.documentElement.classList.contains('light') ? 'light' : 'dark' })
       }).catch(() => setStatus({ kind: 'error', text: 'The captcha could not load. Email me directly instead.' }))
     }, { rootMargin: '400px' })
     obs.observe(el)
@@ -83,19 +86,17 @@ export default function Contact() {
     onBlur: () => setTouched(t => ({ ...t, [k]: true })),
     'aria-invalid': !!(touched[k] && errors[k]),
     'aria-describedby': touched[k] && errors[k] ? `c-${k}-err` : undefined,
-    className: 'mt-1.5 w-full rounded-[3px] border border-rule bg-raised px-3 py-2.5 text-[0.9375rem] outline-none transition-colors focus:border-ink aria-[invalid=true]:border-accent',
+    className: 'mt-2 w-full rounded-xl border border-rule bg-raised/70 px-4 py-3 text-[0.95rem] outline-none transition-colors placeholder:text-muted focus:border-sky aria-[invalid=true]:border-rose-400',
   })
-  const err = (k: keyof Fields) => touched[k] && errors[k] ? <p id={`c-${k}-err`} className="mt-1.5 text-sm text-accent">{errors[k]}</p> : null
+  const err = (k: keyof Fields) => touched[k] && errors[k] ? <p id={`c-${k}-err`} className="mt-1.5 text-sm text-rose-400">{errors[k]}</p> : null
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="section">
-      <div className="section-head">
-        <div className="lg:sticky lg:top-24">
-          <h2 id="contact-title" className="text-[1.375rem] font-semibold leading-tight tracking-[-0.01em]">Contact</h2>
-          <p className="meta mt-2 max-w-[18rem] leading-relaxed">Looking for internship and entry-level roles. I reply within a day or two.</p>
-        </div>
+      <div className="mb-14 lg:mb-20">
+        <h2 id="contact-title" ref={heading} className="chapter-title">Let’s build<br /><span className="text-accent">something</span></h2>
+        <p className="mt-6 max-w-[34rem] text-[1.05rem] leading-relaxed text-muted">Looking for internship and entry-level developer roles. I reply within a day or two.</p>
       </div>
-      <div className="section-body grid gap-10 md:grid-cols-[1fr_1.4fr]">
+      <div className="grid gap-12 md:grid-cols-[1fr_1.5fr] lg:gap-20">
         <dl className="space-y-4 text-[0.9375rem]">
           {[
             ['Email', <a className="link break-all" href={`mailto:${EMAIL}`}>{EMAIL}</a>],
@@ -104,7 +105,7 @@ export default function Contact() {
             ['Facebook', <a className="link" href={FACEBOOK} target="_blank" rel="noreferrer">its.charles.james</a>],
             ['Based in', 'Quezon City, Philippines'],
           ].map(([k, v]) => (
-            <div key={k as string}><dt className="meta">{k}</dt><dd className="mt-0.5">{v}</dd></div>
+            <div key={k as string}><dt className="meta uppercase">{k}</dt><dd className="mt-1 text-[1.05rem]">{v}</dd></div>
           ))}
         </dl>
 
@@ -122,7 +123,7 @@ export default function Contact() {
               {status.kind === 'sending' ? 'Sending…' : 'Send message'}
             </button>
             {status.text && (
-              <p role={status.kind === 'error' ? 'alert' : 'status'} className={`text-sm ${status.kind === 'error' ? 'text-accent' : ''}`}>{status.text}</p>
+              <p role={status.kind === 'error' ? 'alert' : 'status'} className={`text-sm ${status.kind === 'error' ? 'text-rose-400' : 'text-sky'}`}>{status.text}</p>
             )}
           </div>
         </form>

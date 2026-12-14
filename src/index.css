@@ -2,62 +2,74 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Workbench: cool technical paper, near-black ink, one signal-orange accent for marks and the primary action. */
+/* Midnight cobalt: navy ground, one cobalt primary, sky for highlights and data. Porcelain is the light alternative. */
 :root {
-  --paper: 243 243 241;
-  --raised: 251 251 250;
-  --ink: 22 22 21;
-  --muted: 92 92 88;
-  --rule: 214 213 208;
-  --accent: 214 66 12;
-  color-scheme: light;
-}
-.dark {
-  --paper: 23 23 21;
-  --raised: 31 31 29;
-  --ink: 236 235 231;
-  --muted: 160 158 152;
-  --rule: 52 51 48;
-  --accent: 255 112 56;
+  --paper: 10 17 36;      /* #0A1124 navy ground */
+  --raised: 17 26 51;     /* #111A33 surfaces */
+  --ink: 230 238 255;     /* #E6EEFF ice text */
+  --muted: 138 151 184;   /* #8A97B8 */
+  --rule: 34 48 90;       /* #22305A hairlines */
+  --accent: 58 99 255;    /* #3A63FF cobalt */
+  --sky: 141 182 255;     /* #8DB6FF highlight */
   color-scheme: dark;
+}
+.light {
+  --paper: 243 246 252;
+  --raised: 255 255 255;
+  --ink: 14 26 51;
+  --muted: 90 103 133;
+  --rule: 214 222 238;
+  --accent: 31 79 224;
+  --sky: 47 98 230;
+  color-scheme: light;
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
-  body {
-    @apply bg-paper text-ink font-sans antialiased;
-  }
-  ::selection { background: rgb(var(--accent) / 0.22); }
-  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 2px; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  ::selection { background: rgb(var(--accent) / 0.35); color: rgb(var(--ink)); }
+  :focus-visible { outline: 2px solid rgb(var(--sky)); outline-offset: 3px; border-radius: 4px; }
   img { max-width: 100%; height: auto; }
 }
 
 @layer components {
-  .page { @apply mx-auto w-full max-w-page px-5 sm:px-8; }
-  /* Section: heading in a left rail on wide screens, above content on narrow ones. */
-  .section { @apply page grid gap-6 border-t border-rule py-14 lg:grid-cols-12 lg:gap-8 lg:py-20; }
-  .section-head { @apply lg:col-span-3; }
-  .section-body { @apply min-w-0 lg:col-span-9; }
-  .meta { @apply font-mono text-[0.8125rem] text-muted; }
-  .link { @apply underline decoration-rule decoration-1 underline-offset-[3px] transition-colors hover:decoration-accent; }
-  .btn { @apply inline-flex h-11 items-center gap-2 rounded-[3px] px-4 text-[0.9375rem] font-medium transition-colors; }
-  .btn-primary { @apply btn bg-ink text-paper hover:bg-accent; }
-  .btn-quiet { @apply btn border border-rule hover:border-ink; }
+  .page { @apply mx-auto w-full max-w-page px-5 sm:px-8 lg:px-12; }
+  .section { @apply page relative py-24 lg:py-36; }
+  .chapter-title { @apply font-display font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(2.1rem,7vw,6rem)] break-words; }
+  .meta { @apply font-mono text-[0.78rem] text-muted; }
+  .link { @apply underline decoration-rule decoration-1 underline-offset-[4px] transition-colors hover:decoration-sky hover:text-sky; }
+  .btn { @apply inline-flex h-12 items-center gap-2 rounded-full px-6 text-[0.95rem] font-semibold transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98]; }
+  .btn-primary { @apply btn bg-accent text-white hover:bg-sky hover:text-paper; }
+  .btn-quiet { @apply btn border border-rule text-ink hover:border-sky hover:text-sky; }
+  .surface { @apply rounded-2xl border border-rule bg-raised/70; }
 }
+
+/* Film grain over everything: keeps large navy fields from banding. Static, so it costs nothing per frame. */
+.grain {
+  position: fixed; inset: -50%; z-index: 60; pointer-events: none; opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.light .grain { opacity: 0.05; mix-blend-mode: multiply; }
+
+/* Split-text reveal: words/chars start masked below their line; GSAP lifts them. Visible by default if JS fails. */
+.split-line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.06em; }
 
 /* GitHub contribution graph: a faithful replica of github.com's profile calendar (Primer tokens), so its own font and colors. */
 .gh {
-  --gh-fg: #1f2328; --gh-muted: #59636e; --gh-border: #d1d9e0; --gh-accent: #0969da; --gh-hover: #818b981a;
-  --gh-l0: #eff2f5; --gh-l1: #aceebb; --gh-l2: #4ac26b; --gh-l3: #2da44e; --gh-l4: #116329; --gh-outline: rgb(1 4 9 / 0.05);
+  --gh-fg: #f0f6fc; --gh-muted: #9198a1; --gh-border: #3d444d; --gh-accent: #1f6feb; --gh-hover: #656c7633;
+  --gh-l0: #151b23; --gh-l1: #033a16; --gh-l2: #196c2e; --gh-l3: #2ea043; --gh-l4: #56d364; --gh-outline: rgb(255 255 255 / 0.05);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
   color: var(--gh-fg);
 }
-.dark .gh {
-  --gh-fg: #f0f6fc; --gh-muted: #9198a1; --gh-border: #3d444d; --gh-accent: #1f6feb; --gh-hover: #656c7633;
-  --gh-l0: #151b23; --gh-l1: #033a16; --gh-l2: #196c2e; --gh-l3: #2ea043; --gh-l4: #56d364; --gh-outline: rgb(255 255 255 / 0.05);
+.light .gh {
+  --gh-fg: #1f2328; --gh-muted: #59636e; --gh-border: #d1d9e0; --gh-accent: #0969da; --gh-hover: #818b981a;
+  --gh-l0: #eff2f5; --gh-l1: #aceebb; --gh-l2: #4ac26b; --gh-l3: #2da44e; --gh-l4: #116329; --gh-outline: rgb(1 4 9 / 0.05);
 }
 .gh-title { font-size: 16px; font-weight: 400; line-height: 1.5; margin-bottom: 8px; }
-.gh-box { border: 1px solid var(--gh-border); border-radius: 6px; }
+.gh-box { border: 1px solid var(--gh-border); border-radius: 6px; background: #0d1117; }
+.light .gh-box { background: #ffffff; }
 .gh-table { border-collapse: separate; border-spacing: 3px; font-size: 12px; position: relative; width: max-content; }
 .gh-table td { min-width: 10px; padding: 0; }
 .gh-month, .gh-day { position: relative; padding: 0; color: var(--gh-fg); font-size: 12px; line-height: 1; }
@@ -78,25 +90,25 @@ td.gh-cell:focus-visible { outline: 2px solid var(--gh-fg); outline-offset: 0; }
 .gh-year[aria-current='true'] { background: var(--gh-accent); color: #fff; }
 .gh-tip {
   position: absolute; transform: translate(-50%, calc(-100% - 8px)); pointer-events: none; white-space: nowrap; z-index: 5;
-  padding: 5px 8px; border-radius: 6px; font-size: 12px; background: #25292e; color: #fff;
+  padding: 5px 8px; border-radius: 6px; font-size: 12px; background: #3d444d; color: #fff;
 }
-.dark .gh-tip { background: #3d444d; }
-.gh-tip::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: inherit; border-top-color: #25292e; }
-.dark .gh-tip::after { border-top-color: #3d444d; }
+.light .gh-tip { background: #25292e; }
+.gh-tip::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #3d444d; }
+.light .gh-tip::after { border-top-color: #25292e; }
 
-/* Certificate viewer: native <dialog> with an enter transition (transitions.dev modal pattern). */
-dialog.viewer { opacity: 0; transform: translateY(8px) scale(0.985); transition: opacity 180ms cubic-bezier(.2,.8,.2,1), transform 180ms cubic-bezier(.2,.8,.2,1), overlay 180ms allow-discrete, display 180ms allow-discrete; }
+/* Certificate / walkthrough viewer: native <dialog> with an enter transition (transitions.dev modal pattern). */
+dialog.viewer { opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 220ms cubic-bezier(.2,.8,.2,1), transform 220ms cubic-bezier(.2,.8,.2,1), overlay 220ms allow-discrete, display 220ms allow-discrete; }
 dialog.viewer[open] { opacity: 1; transform: none; }
-@starting-style { dialog.viewer[open] { opacity: 0; transform: translateY(8px) scale(0.985); } }
-dialog.viewer::backdrop { background: rgb(0 0 0 / 0); transition: background 180ms, overlay 180ms allow-discrete, display 180ms allow-discrete; }
-dialog.viewer[open]::backdrop { background: rgb(0 0 0 / 0.45); }
-@starting-style { dialog.viewer[open]::backdrop { background: rgb(0 0 0 / 0); } }
+@starting-style { dialog.viewer[open] { opacity: 0; transform: translateY(10px) scale(0.98); } }
+dialog.viewer::backdrop { background: rgb(4 8 20 / 0); backdrop-filter: blur(0); transition: background 220ms, backdrop-filter 220ms, overlay 220ms allow-discrete, display 220ms allow-discrete; }
+dialog.viewer[open]::backdrop { background: rgb(4 8 20 / 0.7); backdrop-filter: blur(6px); }
+@starting-style { dialog.viewer[open]::backdrop { background: rgb(4 8 20 / 0); backdrop-filter: blur(0); } }
 
 /* Walkthrough: crossfade the new screen in so a step change reads as a change of screen, not a jump. */
-.wt-fade { animation: wt-fade 200ms cubic-bezier(.2,.8,.2,1); }
-@keyframes wt-fade { from { opacity: 0; } }
+.wt-fade { animation: wt-fade 240ms cubic-bezier(.2,.8,.2,1); }
+@keyframes wt-fade { from { opacity: 0; transform: scale(1.01); } }
 
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

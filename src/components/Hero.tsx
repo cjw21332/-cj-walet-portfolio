@@ -1,7 +1,8 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import snapshot from '../data/contributions.json'
 import { toWeeks, type Day } from '../lib/calendar'
 import { CV, EMAIL, GITHUB } from '../data/content'
+import { gsap, reducedMotion, useSplitReveal, EASE } from '../lib/motion'
 import type { SkylineDay } from './Skyline'
 
 const Skyline = lazy(() => import('./Skyline'))
@@ -24,56 +25,74 @@ function webgl() {
 
 export default function Hero() {
   const [hover, setHover] = useState<SkylineDay | null>(null)
-  const env = useMemo(() => ({
-    gl: webgl(),
-    fine: matchMedia('(pointer: fine)').matches,
-    still: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  }), [])
+  const root = useRef<HTMLElement>(null)
+  const name = useRef<HTMLHeadingElement>(null)
+  const env = useMemo(() => ({ gl: webgl(), fine: matchMedia('(pointer: fine)').matches, still: reducedMotion() }), [])
+
+  useSplitReveal(name, { type: 'chars', onLoad: true, delay: 0.15 })
+
+  useLayoutEffect(() => {
+    if (env.still || !root.current) return
+    const ctx = gsap.context(() => {
+      gsap.from('[data-hero-fade]', { y: 24, opacity: 0, duration: 1, ease: EASE, stagger: 0.08, delay: 0.7 })
+      // Kinetic exit: the name drifts up and loosens as the hero scrolls away.
+      gsap.to(name.current, {
+        yPercent: -18, letterSpacing: '0.04em', opacity: 0.25, ease: 'none',
+        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+      })
+    }, root)
+    return () => ctx.revert()
+  }, [])
 
   return (
-    <header id="top" className="page grid gap-10 pb-14 pt-28 lg:grid-cols-12 lg:gap-8 lg:pb-20 lg:pt-36">
-      <div className="lg:col-span-5">
-        <div className="flex items-center gap-4">
-          <img src="/img/portrait-192.jpg" alt="Portrait of CJ Walet" width={64} height={64} className="h-16 w-16 rounded-[3px] object-cover" />
-          <p className="meta leading-snug">
-            BSIT, Quezon City University
-            <br />
-            Quezon City, Philippines
-          </p>
-        </div>
-        <h1 className="mt-8 text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[3.25rem]">
-          Charles James “CJ” Walet
-        </h1>
-        <p className="mt-3 text-lg text-muted">Web and mobile developer</p>
-        <p className="mt-6 max-w-[34rem] text-[1.0625rem] leading-relaxed">
-          I build working systems end to end: point of sale for a vegan food stall, an admin suite for a construction company, online ordering
-          for a sundae shop, a parish registration system, a campus library portal, and a fitness app that runs on phones.
+    <header id="top" ref={root} className="page relative flex min-h-[100svh] flex-col justify-end pb-14 pt-28 lg:pb-20">
+      <div data-hero-fade className="flex items-center gap-4">
+        <img src="/img/portrait-192.jpg" alt="Portrait of CJ Walet" width={56} height={56} className="h-14 w-14 rounded-full object-cover ring-2 ring-accent/60" />
+        <p className="meta leading-snug">
+          BSIT · Quezon City University
+          <br />
+          <span className="text-sky">Open to internship and entry-level roles</span>
         </p>
-        <p className="mt-4 max-w-[34rem] leading-relaxed text-muted">Open to internship and entry-level developer roles.</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a className="btn-primary" href={CV} download="Walet_Charles_James_CV.pdf">Download CV</a>
-          <a className="btn-quiet" href={`mailto:${EMAIL}`}>Email me</a>
-          <a className="btn-quiet" href={`https://github.com/${GITHUB}`} target="_blank" rel="noreferrer">GitHub</a>
-        </div>
       </div>
 
-      <figure className="lg:col-span-7">
-        <div className="relative h-[13rem] border-b border-rule sm:h-[22rem] lg:h-[24rem]" style={{ touchAction: 'pan-y' }}>
-          {env.gl ? (
-            <Suspense fallback={null}>
-              <Skyline days={skyDays} years={years} interactive={env.fine} animate={!env.still} onHover={setHover} />
-            </Suspense>
-          ) : null}
+      <h1 ref={name} aria-label="Charles James “CJ” Walet"
+        className="mt-8 font-display font-extrabold uppercase leading-[0.86] tracking-[-0.035em] text-[clamp(2.5rem,6.3vw,7rem)]">
+        <span aria-hidden="true" className="block">Charles James</span>
+        <span aria-hidden="true" className="block"><span className="text-accent">“CJ”</span> Walet</span>
+      </h1>
+
+      <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+        <div className="lg:col-span-5">
+          <p data-hero-fade className="font-display text-xl font-bold uppercase tracking-tight text-sky">Web &amp; mobile developer</p>
+          <p data-hero-fade className="mt-4 max-w-[36rem] text-[1.0625rem] leading-relaxed text-ink/85">
+            I build working systems end to end: point of sale for a vegan food stall, an admin suite for a construction company, online ordering
+            for a sundae shop, a parish registration system, a campus library portal, and a fitness app that runs on phones.
+          </p>
+          <div data-hero-fade className="mt-8 flex flex-wrap gap-3">
+            <a className="btn-primary" href={CV} download="Walet_Charles_James_CV.pdf">Download CV</a>
+            <a className="btn-quiet" href={`mailto:${EMAIL}`}>Email me</a>
+            <a className="btn-quiet" href={`https://github.com/${GITHUB}`} target="_blank" rel="noreferrer">GitHub</a>
+          </div>
         </div>
-        <figcaption className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
-          <span className="meta">
-            {total} GitHub contributions over {activeDays} days since {fmt(ACCOUNT_CREATED)}. One row per year, one bar per day.
-          </span>
-          <span className="meta min-h-[1.25rem] text-ink" aria-live="polite">
-            {hover ? `${fmt(hover.date)}: ${hover.count} contribution${hover.count === 1 ? '' : 's'}` : env.fine && env.gl ? 'Drag to turn · hover a bar' : ''}
-          </span>
-        </figcaption>
-      </figure>
+
+        <figure data-hero-fade className="lg:col-span-7">
+          <div className="surface relative h-[14rem] overflow-hidden sm:h-[20rem] lg:h-[22rem]" style={{ touchAction: 'pan-y' }}>
+            {env.gl ? (
+              <Suspense fallback={null}>
+                <Skyline days={skyDays} years={years} interactive={env.fine} animate={!env.still} onHover={setHover} />
+              </Suspense>
+            ) : null}
+          </div>
+          <figcaption className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
+            <span className="meta">
+              {total} GitHub contributions over {activeDays} days since {fmt(ACCOUNT_CREATED)}. One row per year, one bar per day.
+            </span>
+            <span className="meta min-h-[1.25rem] text-sky" aria-live="polite">
+              {hover ? `${fmt(hover.date)}: ${hover.count} contribution${hover.count === 1 ? '' : 's'}` : env.fine && env.gl ? 'Drag to turn · hover a bar' : ''}
+            </span>
+          </figcaption>
+        </figure>
+      </div>
     </header>
   )
 }

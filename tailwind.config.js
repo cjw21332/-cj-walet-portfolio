@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
-  darkMode: 'class',
+  darkMode: ['class', ':root:not(.light)'],
   theme: {
     extend: {
       colors: {
@@ -11,12 +11,14 @@ export default {
         muted: 'rgb(var(--muted) / <alpha-value>)',
         rule: 'rgb(var(--rule) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',
+        sky: 'rgb(var(--sky) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        display: ['Syne', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
-      maxWidth: { page: '76rem' },
+      maxWidth: { page: '84rem' },
     },
   },
   plugins: [],

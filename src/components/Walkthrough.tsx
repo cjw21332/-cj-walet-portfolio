@@ -39,14 +39,14 @@ export default function Walkthrough({ slug, name, source }: { slug: string; name
 
   const controls = (
     <div className="flex items-center gap-1">
-      <button type="button" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous screen" className="grid h-9 w-9 place-items-center rounded-[3px] border border-rule hover:border-ink disabled:opacity-35 disabled:hover:border-rule">←</button>
-      <button type="button" onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next screen" className="grid h-9 w-9 place-items-center rounded-[3px] border border-rule hover:border-ink disabled:opacity-35 disabled:hover:border-rule">→</button>
+      <button type="button" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous screen" className="grid h-9 w-9 place-items-center rounded-full border border-rule hover:border-sky hover:text-sky disabled:opacity-35 disabled:hover:border-rule disabled:hover:text-ink">←</button>
+      <button type="button" onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next screen" className="grid h-9 w-9 place-items-center rounded-full border border-rule hover:border-sky hover:text-sky disabled:opacity-35 disabled:hover:border-rule disabled:hover:text-ink">→</button>
     </div>
   )
 
   const stage = (
     <button type="button" onClick={() => dialog.current?.showModal()} aria-label={`Enlarge screen ${i + 1}: ${s.title}`}
-      className={`block w-full cursor-zoom-in overflow-hidden rounded-[3px] border border-rule bg-raised ${phoneSet ? 'mx-auto max-w-[15rem] sm:mx-0' : 'aspect-[16/10]'}`}>
+      className={`block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-rule bg-raised shadow-[0_30px_80px_-30px_rgb(var(--accent)/0.45)] ${phoneSet ? 'mx-auto max-w-[15rem] sm:mx-0' : 'aspect-[16/10]'}`}>
       <img key={s.file} src={src(s.file)} alt={`${s.title}: ${s.caption}`} width={s.w} height={s.h} loading="lazy" decoding="async"
         className={`wt-fade h-full w-full ${phoneSet ? '' : fit(s)}`} />
     </button>
@@ -88,7 +88,7 @@ export default function Walkthrough({ slug, name, source }: { slug: string; name
             {steps.map((t, n) => (
               <li key={t.file} className="shrink-0">
                 <button type="button" onClick={() => setI(n)} aria-label={`Screen ${n + 1}: ${t.title}`} aria-current={n === i ? 'step' : undefined}
-                  className={`block w-24 overflow-hidden rounded-[2px] border-2 transition-opacity ${n === i ? 'border-accent' : 'border-transparent opacity-60 hover:opacity-100'}`}>
+                  className={`block w-24 overflow-hidden rounded-lg border-2 transition-opacity ${n === i ? 'border-accent' : 'border-transparent opacity-60 hover:opacity-100'}`}>
                   <img src={src(`thumbs/${t.file.replace(/\.\w+$/, '.jpg')}`)} alt="" loading="lazy" width={96} height={60} className="h-[3.75rem] w-full bg-raised object-cover object-top" />
                 </button>
               </li>
@@ -98,7 +98,7 @@ export default function Walkthrough({ slug, name, source }: { slug: string; name
       )}
 
       <dialog ref={dialog} onKeyDown={keys} aria-labelledby={`${slug}-wt-title`}
-        className="viewer m-auto h-[min(94vh,60rem)] w-[min(96vw,92rem)] rounded-[4px] border border-rule bg-raised p-0 text-ink">
+        className="viewer m-auto h-[min(94vh,60rem)] w-[min(96vw,92rem)] rounded-2xl border border-rule bg-raised p-0 text-ink">
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between gap-4 border-b border-rule px-4 py-2.5">
             <p id={`${slug}-wt-title`} className="min-w-0 truncate">
@@ -112,7 +112,7 @@ export default function Walkthrough({ slug, name, source }: { slug: string; name
           </div>
           <div className="min-h-0 flex-1 overflow-auto bg-paper p-4">
             <img key={s.file} src={src(s.file)} alt={`${s.title}: ${s.caption}`} width={s.w} height={s.h}
-              className={`wt-fade mx-auto h-auto rounded-[2px] border border-rule ${isPhone(s) ? 'max-h-full w-auto' : 'w-full max-w-[1440px]'}`} />
+              className={`wt-fade mx-auto h-auto rounded-xl border border-rule ${isPhone(s) ? 'max-h-full w-auto' : 'w-full max-w-[1440px]'}`} />
           </div>
           <p className="border-t border-rule px-4 py-3 text-[0.9375rem]">{s.caption}</p>
         </div>

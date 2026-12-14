@@ -1,0 +1,30 @@
+{
+ "generatedAt": "2026-12-14",
+ "scope": "public repositories owned by cjw21332",
+ "top": [
+  {
+   "name": "TypeScript",
+   "share": 64.2
+  },
+  {
+   "name": "Python",
+   "share": 11.8
+  },
+  {
+   "name": "JavaScript",
+   "share": 11.4
+  },
+  {
+   "name": "CSS",
+   "share": 8.9
+  },
+  {
+   "name": "PHP",
+   "share": 2.5
+  },
+  {
+   "name": "HTML",
+   "share": 0.5
+  }
+ ]
+}
