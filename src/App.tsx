@@ -6,13 +6,13 @@ import { Credentials, Experience, GitHubActivity, Skills, Statement, Work } from
 import Contact from './components/Contact'
 import About from './components/About'
 import { CV, GITHUB } from './data/content'
-import { scrollToId, SmoothScroll } from './lib/motion'
+import { reducedMotion, scrollToId, SmoothScroll } from './lib/motion'
 
 const Backdrop = lazy(() => import('./components/Backdrop'))
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reducedMotion() ? 'always' : 'never'}>
       <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-white">Skip to work</a>
       {/* Fixed layers live outside the smoother's transformed content. */}
       <Suspense fallback={null}><Backdrop /></Suspense>

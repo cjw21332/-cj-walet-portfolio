@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { gsap, scrollToId } from '../lib/motion'
+import { gsap, reducedMotion, scrollToId, setMotion } from '../lib/motion'
 
 export const SECTIONS = [
   { id: 'about', label: 'About' },
@@ -52,7 +52,7 @@ function useTheme() {
       localStorage.setItem('theme', light ? 'dark' : 'light')
       setLight(!light)
     }
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = reducedMotion()
     'startViewTransition' in document && !still ? document.startViewTransition(apply) : apply()
   }
   return { light, toggle }
@@ -93,6 +93,14 @@ export default function Nav() {
             ))}
           </ul>
           <div className="flex items-center gap-1">
+            {/* Motion is on by default; this lets a visitor turn it off (remembered across visits). */}
+            <button type="button" onClick={() => setMotion(reducedMotion())} aria-pressed={!reducedMotion()}
+              title={reducedMotion() ? 'Turn animations on' : 'Turn animations off'}
+              className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted transition-colors hover:bg-raised hover:text-sky">
+              <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${reducedMotion() ? 'bg-muted/60' : 'bg-sky'}`} />
+              <span className="hidden xl:inline">Motion {reducedMotion() ? 'off' : 'on'}</span>
+              <span className="sr-only xl:hidden">Motion {reducedMotion() ? 'off' : 'on'}</span>
+            </button>
             <button type="button" onClick={toggle} className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-sky" aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'}>
               {light ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>

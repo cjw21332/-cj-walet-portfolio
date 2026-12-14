@@ -13,6 +13,8 @@
     <script>
       // Apply the saved theme before first paint to avoid a flash.
       try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light') } catch (e) {}
+      // Motion is on by default; only an explicit visitor choice turns it off.
+      try { if (localStorage.getItem('motion') === 'off' || location.search.includes('motion=off')) document.documentElement.classList.add('reduce-motion') } catch (e) {}
     </script>
   </head>
   <body>

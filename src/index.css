@@ -64,7 +64,7 @@ button:hover .roll-inner, button:focus-visible .roll-inner, a:hover .roll-inner,
 /* Contact marquee: an endless tilted band. Paused for reduced motion. */
 @keyframes marquee { to { transform: translateX(-33.333%); } }
 .marquee-track { animation: marquee 36s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+.reduce-motion .marquee-track { animation: none; }
 
 /* GitHub contribution graph: a faithful replica of github.com's profile calendar (Primer tokens), so its own font and colors. */
 .gh {
@@ -120,6 +120,5 @@ dialog.viewer[open]::backdrop { background: rgb(4 8 20 / 0.7); backdrop-filter: 
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
-}
+/* Visitor switched motion off (nav toggle or ?motion=off): stop every CSS transition and animation too. */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

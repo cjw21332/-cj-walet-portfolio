@@ -8,8 +8,16 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText)
 // Dev only: lets the timelines be inspected from the console.
 if (import.meta.env.DEV) Object.assign(window, { gsap, ScrollTrigger })
 
-// ?motion=on forces full motion (for reviewing animations on machines that report reduced motion).
-export const reducedMotion = () => !location.search.includes('motion=on') && matchMedia('(prefers-reduced-motion: reduce)').matches
+// Motion is on for everyone by default. Visitors can switch it off with the nav's Motion toggle (remembered),
+// or with ?motion=off. The class is set before first paint in index.html.
+export const reducedMotion = () => document.documentElement.classList.contains('reduce-motion')
+export function setMotion(on: boolean) {
+  try { localStorage.setItem('motion', on ? 'on' : 'off') } catch { /* private mode: still reload with the new choice for this visit */ }
+  const url = new URL(location.href)
+  url.searchParams.delete('motion')
+  if (!on) url.searchParams.set('motion', 'off')
+  location.replace(url)
+}
 export const EASE = 'expo.out'
 
 let smoother: ScrollSmoother | null = null
