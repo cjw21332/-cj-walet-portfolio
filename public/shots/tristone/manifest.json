@@ -1,0 +1,107 @@
+[
+  {
+    "file": "web-01-home-hero.jpg",
+    "title": "Company website",
+    "caption": "The public site for Tri-Stone Construction Services: featured work, project gallery and services.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "web-04-services.jpg",
+    "title": "Services",
+    "caption": "Choosing a service pre-fills the inquiry form with that service.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "web-07-contact-validation.jpg",
+    "title": "Inquiry form",
+    "caption": "Inline validation moves focus to the first problem. Valid inquiries are saved through a Flask and MongoDB API.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "01-login.jpg",
+    "title": "Admin sign-in",
+    "caption": "Staff sign in to the admin suite that runs the business side.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "02-dashboard.jpg",
+    "title": "Dashboard",
+    "caption": "KPIs, a low-stock alert, upcoming deadlines, recent activity and shortcuts to every module.",
+    "w": 1440,
+    "h": 1002
+  },
+  {
+    "file": "03-projects.jpg",
+    "title": "Projects",
+    "caption": "All construction projects with a status filter, search and timeline bars.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "04-project-detail.jpg",
+    "title": "Project detail",
+    "caption": "Days since start, deadline, budget used and the daily site progress log for one project.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "05-project-costs-tab.jpg",
+    "title": "Project costs",
+    "caption": "Every receipt recorded for the site, with totals by category.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "13-add-project-dialog.jpg",
+    "title": "Add a project",
+    "caption": "A dialog with inline validation, date pickers and an optional budget.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "07-employees.jpg",
+    "title": "Employees",
+    "caption": "Crew list with site assignment, daily rate, days worked and gross pay.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "08-payroll.jpg",
+    "title": "Payroll",
+    "caption": "Enter days worked, close the pay period and review previous periods.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "10-inventory.jpg",
+    "title": "Inventory",
+    "caption": "Materials with low-stock flags, use and restock actions, and movement history.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "11-reports.jpg",
+    "title": "Reports",
+    "caption": "Budget versus actual per project and breakdowns of spending.",
+    "w": 1440,
+    "h": 1078
+  },
+  {
+    "file": "14-dashboard-dark.jpg",
+    "title": "Dark theme",
+    "caption": "The dashboard in the dark theme.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "16-mobile-dashboard.jpg",
+    "title": "On a phone",
+    "caption": "The dashboard laid out for a phone screen.",
+    "w": 780,
+    "h": 1688
+  }
+]

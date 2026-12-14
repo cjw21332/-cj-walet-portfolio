@@ -1,0 +1,30 @@
+[
+  {
+    "file": "register.jpg",
+    "title": "Register",
+    "caption": "The cashier taps photos to build the order, picks dine-in or take-out, and enters cash; change is shown live.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "receipt.jpg",
+    "title": "Receipt",
+    "caption": "After each sale a receipt opens, sized for 80 mm thermal paper.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "orders.jpg",
+    "title": "Orders and daily sales",
+    "caption": "Pick a date to see its total, order count, items sold and every transaction; any row reopens its receipt.",
+    "w": 1440,
+    "h": 900
+  },
+  {
+    "file": "mobile.jpg",
+    "title": "On a phone",
+    "caption": "On small screens a sticky bar keeps the total and a View order button in reach.",
+    "w": 390,
+    "h": 844
+  }
+]

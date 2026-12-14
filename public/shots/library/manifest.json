@@ -1,0 +1,11 @@
+[
+  {"file":"01-landing.jpg","title":"Landing page","caption":"The public landing page shows the library's live open or closed status and live catalog figures: 16 titles, 30 copies on the shelf and 4 study rooms. Visitors can create an account or log in from here.","w":1440,"h":900},
+  {"file":"02-login.jpg","title":"Student login","caption":"Students log in with their student ID and password. The page notes that five wrong passwords lock the account for 15 minutes.","w":1440,"h":900},
+  {"file":"03-catalog.jpg","title":"Catalog","caption":"The catalog lists all 16 titles with their covers and live copy counts. Students can search by title, author or ISBN, filter by category, sort, and show available books only.","w":1440,"h":900},
+  {"file":"04-book-details.jpg","title":"Book details","caption":"Selecting a book opens its details: author, category, year, availability, ISBN and times borrowed. The student borrows it for 14 days with one button.","w":1440,"h":900},
+  {"file":"05-my-loans.jpg","title":"My loans","caption":"My loans lists the books the student has checked out, each with its due date and a countdown badge. Each loan can be renewed once or returned from here.","w":1440,"h":900},
+  {"file":"06-study-rooms.jpg","title":"Study rooms","caption":"The study rooms page shows a day timeline for each room, with the student's own booking marked in purple. The student's upcoming reservation is listed at the top with a Cancel link.","w":1440,"h":900},
+  {"file":"07-admin-overview.jpg","title":"Librarian overview","caption":"The staff console overview shows KPIs for loans, overdue books, shelf stock, rooms and students. Below are a desk check-in search, loans per day for the last 14 days, and shelf availability by category.","w":1440,"h":900},
+  {"file":"08-circulation.jpg","title":"Circulation","caption":"Circulation lists loans by status: on loan, overdue, returned or all. Librarians search by student ID, name or title and check a book in from its row.","w":1440,"h":900},
+  {"file":"09-phone-dashboard.jpg","title":"Student dashboard on a phone","caption":"The student dashboard on a 390 px wide phone screen. It shows books on loan, items due soon, upcoming room bookings and the books currently borrowed.","w":390,"h":844}
+]

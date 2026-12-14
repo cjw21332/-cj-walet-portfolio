@@ -1,0 +1,72 @@
+[
+  {
+    "file": "01-home.jpg",
+    "title": "Home",
+    "caption": "The shop’s landing page with the menu entry points.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "02-menu.jpg",
+    "title": "Menu",
+    "caption": "Products by category with search and sort.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "03-build-a-sundae.jpg",
+    "title": "Build a sundae",
+    "caption": "A four-step builder that updates the price as toppings are chosen.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "04-checkout.jpg",
+    "title": "Checkout",
+    "caption": "Delivery or pickup, payment method and a promo code field.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "05-receipt.jpg",
+    "title": "Receipt",
+    "caption": "A printable receipt with an order status tracker.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "06-order-history.jpg",
+    "title": "Order history",
+    "caption": "Past orders with cancel and order-again actions.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "07-customer-home.jpg",
+    "title": "Signed-in home",
+    "caption": "The latest order and available promo codes for a signed-in customer.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "08-admin-overview.jpg",
+    "title": "Admin overview",
+    "caption": "Revenue, order status counts and best sellers for staff.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "09-admin-orders.jpg",
+    "title": "Admin orders",
+    "caption": "Order details as staff see them in the admin panel.",
+    "w": 1568,
+    "h": 702
+  },
+  {
+    "file": "10-admin-products.jpg",
+    "title": "Admin products",
+    "caption": "Product management for staff, including stock.",
+    "w": 1568,
+    "h": 702
+  }
+]

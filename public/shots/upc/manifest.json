@@ -1,0 +1,12 @@
+[
+  {"file":"01-form.jpg","title":"Registration form","caption":"The public Let's Get Connected form opens with a required date of submission and name, followed by optional phone, email, address, birthdate and baptism date fields.","w":1440,"h":900},
+  {"file":"02-form-filled.jpg","title":"Filling in the form","caption":"A sample attendee is marked as a 1st Time Guest with a baptism date, two information interests, the AMD department and a prayer request. Character counters track the address and prayer request limits.","w":1440,"h":900},
+  {"file":"03-validation.jpg","title":"Validation errors","caption":"Submitting with missing names and a short phone number opens a modal that lists each missing or invalid field. The modal closes on its own after 10 seconds.","w":1440,"h":900},
+  {"file":"04-success.jpg","title":"Submission confirmed","caption":"After the visitor accepts the terms, the registration is saved and a success message thanks them. The message disappears after 5 seconds and the form is cleared.","w":1440,"h":900},
+  {"file":"05-admin-login.jpg","title":"Admin sign-in","caption":"The /admin route asks staff for the admin password before the dashboard loads, with a link back to the main form.","w":1440,"h":900},
+  {"file":"06-dashboard.jpg","title":"Admin dashboard","caption":"The dashboard shows totals for submissions, first time guests, regular attenders and prayer requests above search, date, status, sort, department and interest filters. Each row in the table shows contact details, an attendee status badge, department and requested information.","w":1440,"h":900},
+  {"file":"07-prayer-request.jpg","title":"Prayer request","caption":"Selecting View on a row opens that attendee's prayer request in its own modal, labeled with the attendee's name.","w":1440,"h":900},
+  {"file":"08-edit.jpg","title":"Editing a submission","caption":"Staff choose a record from a list, then edit its fields in a modal prefilled with the saved values. A link returns to the record list, and Update Information saves the changes.","w":1440,"h":900},
+  {"file":"09-export.jpg","title":"Export","caption":"The Export menu downloads the currently filtered records as a PDF or an Excel file.","w":1440,"h":900},
+  {"file":"10-mobile-form.jpg","title":"Form on a phone","caption":"At phone width the name fields stack into a single column and the form fills the screen.","w":390,"h":844}
+]

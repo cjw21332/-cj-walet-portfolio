@@ -1,0 +1,557 @@
+{
+  "cafepos": [
+    {
+      "file": "01-login.jpg",
+      "title": "Sign in",
+      "caption": "Staff sign in with a username and password. The card lists the Manager and Cashier demo accounts.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "02-register-order.jpg",
+      "title": "Cashier register",
+      "caption": "The cashier taps menu items to build an order: two Cappuccinos, a Chicken Rice Bowl and a Cheesecake. The order panel shows each line with a quantity stepper, the subtotal, 12% VAT and a ₱464.80 total.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "03-senior-pwd-discount.jpg",
+      "title": "Senior/PWD discount",
+      "caption": "The Senior/PWD toggle on the Chicken Rice Bowl line takes 20% off that item. The totals now show a ₱28.00 discount row and the total drops to ₱433.44.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "04-payment.jpg",
+      "title": "Take payment",
+      "caption": "The payment dialog offers Cash, E-wallet and Card. With cash selected, the cashier picks the ₱500.00 tender button and the dialog shows ₱66.56 change.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "05-receipt.jpg",
+      "title": "Receipt",
+      "caption": "After payment the server saves the sale and the dialog shows the receipt with items, discount, VAT, total, cash and change. The cashier can print it or start a new order.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "06-manager-dashboard.jpg",
+      "title": "Manager dashboard",
+      "caption": "The manager sees today's sales, order count, menu size and low-stock count above the inventory table. Sales today shows the ₱433.44 order from the register.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "07-stock-price-edit.jpg",
+      "title": "Stock and price edits",
+      "caption": "Stock and price are edited directly in the table. Burger was saved at 3 units and now shows Low stock, while the Fries row has unsaved changes and its Save button is active.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "08-low-stock-filter.jpg",
+      "title": "Low-stock filter",
+      "caption": "Ticking Low stock only narrows the table to items with 5 or fewer units. Burger and Fries are listed, and each row has a +10 restock button.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "09-add-item.jpg",
+      "title": "Add menu item",
+      "caption": "The Add item dialog takes a name, category, photo, price and opening stock. The uploaded photo is previewed before the item is added.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "10-phone-register.jpg",
+      "title": "Register on a phone",
+      "caption": "On a phone the menu becomes a two-column grid with category chips. A bar at the bottom shows the item count and order total and scrolls down to the order panel when tapped.",
+      "w": 390,
+      "h": 844
+    }
+  ],
+  "choosedae": [
+    {
+      "file": "01-home.jpg",
+      "title": "Home",
+      "caption": "The shop’s landing page with the menu entry points.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "02-menu.jpg",
+      "title": "Menu",
+      "caption": "Products by category with search and sort.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "03-build-a-sundae.jpg",
+      "title": "Build a sundae",
+      "caption": "A four-step builder that updates the price as toppings are chosen.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "04-checkout.jpg",
+      "title": "Checkout",
+      "caption": "Delivery or pickup, payment method and a promo code field.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "05-receipt.jpg",
+      "title": "Receipt",
+      "caption": "A printable receipt with an order status tracker.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "06-order-history.jpg",
+      "title": "Order history",
+      "caption": "Past orders with cancel and order-again actions.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "07-customer-home.jpg",
+      "title": "Signed-in home",
+      "caption": "The latest order and available promo codes for a signed-in customer.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "08-admin-overview.jpg",
+      "title": "Admin overview",
+      "caption": "Revenue, order status counts and best sellers for staff.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "09-admin-orders.jpg",
+      "title": "Admin orders",
+      "caption": "Order details as staff see them in the admin panel.",
+      "w": 1568,
+      "h": 702
+    },
+    {
+      "file": "10-admin-products.jpg",
+      "title": "Admin products",
+      "caption": "Product management for staff, including stock.",
+      "w": 1568,
+      "h": 702
+    }
+  ],
+  "kaivegan": [
+    {
+      "file": "register.jpg",
+      "title": "Register",
+      "caption": "The cashier taps photos to build the order, picks dine-in or take-out, and enters cash; change is shown live.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "receipt.jpg",
+      "title": "Receipt",
+      "caption": "After each sale a receipt opens, sized for 80 mm thermal paper.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "orders.jpg",
+      "title": "Orders and daily sales",
+      "caption": "Pick a date to see its total, order count, items sold and every transaction; any row reopens its receipt.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "mobile.jpg",
+      "title": "On a phone",
+      "caption": "On small screens a sticky bar keeps the total and a View order button in reach.",
+      "w": 390,
+      "h": 844
+    }
+  ],
+  "library": [
+    {
+      "file": "01-landing.jpg",
+      "title": "Landing page",
+      "caption": "The public landing page shows the library's live open or closed status and live catalog figures: 16 titles, 30 copies on the shelf and 4 study rooms. Visitors can create an account or log in from here.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "02-login.jpg",
+      "title": "Student login",
+      "caption": "Students log in with their student ID and password. The page notes that five wrong passwords lock the account for 15 minutes.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "03-catalog.jpg",
+      "title": "Catalog",
+      "caption": "The catalog lists all 16 titles with their covers and live copy counts. Students can search by title, author or ISBN, filter by category, sort, and show available books only.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "04-book-details.jpg",
+      "title": "Book details",
+      "caption": "Selecting a book opens its details: author, category, year, availability, ISBN and times borrowed. The student borrows it for 14 days with one button.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "05-my-loans.jpg",
+      "title": "My loans",
+      "caption": "My loans lists the books the student has checked out, each with its due date and a countdown badge. Each loan can be renewed once or returned from here.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "06-study-rooms.jpg",
+      "title": "Study rooms",
+      "caption": "The study rooms page shows a day timeline for each room, with the student's own booking marked in purple. The student's upcoming reservation is listed at the top with a Cancel link.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "07-admin-overview.jpg",
+      "title": "Librarian overview",
+      "caption": "The staff console overview shows KPIs for loans, overdue books, shelf stock, rooms and students. Below are a desk check-in search, loans per day for the last 14 days, and shelf availability by category.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "08-circulation.jpg",
+      "title": "Circulation",
+      "caption": "Circulation lists loans by status: on loan, overdue, returned or all. Librarians search by student ID, name or title and check a book in from its row.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "09-phone-dashboard.jpg",
+      "title": "Student dashboard on a phone",
+      "caption": "The student dashboard on a 390 px wide phone screen. It shows books on loan, items due soon, upcoming room bookings and the books currently borrowed.",
+      "w": 390,
+      "h": 844
+    }
+  ],
+  "look": [
+    {
+      "file": "01-home.jpg",
+      "title": "Login",
+      "caption": "The landing page is a login form for Quezon City University students. A tab switches to the company login.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "02-jobs.jpg",
+      "title": "Job search",
+      "caption": "Students search open jobs by keyword, location and type. Here the Internship filter shows 4 of 6 jobs.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "03-job-details.jpg",
+      "title": "Job details",
+      "caption": "A dialog shows the role, requirements, allowance and company background. The Apply now button starts an application.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "04-apply.jpg",
+      "title": "Applying with a résumé",
+      "caption": "The application is a 4-step form: documents, personal details, education and review. The review step lists the attached PDF résumé and every answer before submitting.",
+      "w": 1440,
+      "h": 1063
+    },
+    {
+      "file": "07-company-culture.jpg",
+      "title": "Company culture",
+      "caption": "Companies describe their culture and benefits in the Life & culture tab of their dashboard. The Photos section below has no uploads yet.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "08-post-job.jpg",
+      "title": "Posting a job",
+      "caption": "Companies post jobs with a title, location, employment type, allowance, description and requirements.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "09-review-applicant.jpg",
+      "title": "Reviewing an applicant",
+      "caption": "Companies open each application to see contact details, student number, résumé and cover letter. They can mark it reviewed, reject it or accept it.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "05-applications.jpg",
+      "title": "My applications",
+      "caption": "The student dashboard counts applications by status. The application to Sample Tech Co. shows the Accepted status that the company set.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "06-events.jpg",
+      "title": "Tech events",
+      "caption": "Events are split into upcoming and past and can be searched or filtered by location and topic.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "10-mobile-jobs.jpg",
+      "title": "Mobile job search",
+      "caption": "On a phone the navigation collapses into a menu button and job cards stack in one column. The Applied badge marks jobs the student already applied to.",
+      "w": 390,
+      "h": 844
+    }
+  ],
+  "physiquequest": [
+    {
+      "file": "01-launch.jpg",
+      "title": "Launch",
+      "caption": "The first screen checks the device (Android version, network, camera permission) before the user starts or signs in.",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "02-register.jpg",
+      "title": "Create an account",
+      "caption": "Registration with name, email and password, plus consent to the terms and to health-data processing.",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "03-goals.jpg",
+      "title": "Calibration: training goal",
+      "caption": "Step 2 of 4 of onboarding. The user picks a goal; progress is saved on the device so setup can be resumed later.",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "04-home.jpg",
+      "title": "Home",
+      "caption": "Today’s session, day streak, points and level, daily missions and a nutrition summary in one view.",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "05-exercise-library.jpg",
+      "title": "Exercise library",
+      "caption": "Search exercises and filter by muscle group and equipment. Each entry lists target muscles, equipment and difficulty.",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "06-nutrition.jpg",
+      "title": "Nutrition",
+      "caption": "Calories and macros left for the day, the meal scanner entry point and today’s logged meals.",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "07-meal-review.jpg",
+      "title": "Review a scanned meal",
+      "caption": "The estimate lists detected foods with confidence scores, flags low-confidence items, and lets the user set meal and portion before saving.",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "08-quests.jpg",
+      "title": "Quests",
+      "caption": "Level progress, the streak tracker, daily missions and badges.",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "09-leaderboard.jpg",
+      "title": "Leaderboard",
+      "caption": "Weekly, monthly and all-time rankings with the user’s own position pinned at the bottom.",
+      "w": 390,
+      "h": 844
+    }
+  ],
+  "tristone": [
+    {
+      "file": "web-01-home-hero.jpg",
+      "title": "Company website",
+      "caption": "The public site for Tri-Stone Construction Services: featured work, project gallery and services.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "web-04-services.jpg",
+      "title": "Services",
+      "caption": "Choosing a service pre-fills the inquiry form with that service.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "web-07-contact-validation.jpg",
+      "title": "Inquiry form",
+      "caption": "Inline validation moves focus to the first problem. Valid inquiries are saved through a Flask and MongoDB API.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "01-login.jpg",
+      "title": "Admin sign-in",
+      "caption": "Staff sign in to the admin suite that runs the business side.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "02-dashboard.jpg",
+      "title": "Dashboard",
+      "caption": "KPIs, a low-stock alert, upcoming deadlines, recent activity and shortcuts to every module.",
+      "w": 1440,
+      "h": 1002
+    },
+    {
+      "file": "03-projects.jpg",
+      "title": "Projects",
+      "caption": "All construction projects with a status filter, search and timeline bars.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "04-project-detail.jpg",
+      "title": "Project detail",
+      "caption": "Days since start, deadline, budget used and the daily site progress log for one project.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "05-project-costs-tab.jpg",
+      "title": "Project costs",
+      "caption": "Every receipt recorded for the site, with totals by category.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "13-add-project-dialog.jpg",
+      "title": "Add a project",
+      "caption": "A dialog with inline validation, date pickers and an optional budget.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "07-employees.jpg",
+      "title": "Employees",
+      "caption": "Crew list with site assignment, daily rate, days worked and gross pay.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "08-payroll.jpg",
+      "title": "Payroll",
+      "caption": "Enter days worked, close the pay period and review previous periods.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "10-inventory.jpg",
+      "title": "Inventory",
+      "caption": "Materials with low-stock flags, use and restock actions, and movement history.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "11-reports.jpg",
+      "title": "Reports",
+      "caption": "Budget versus actual per project and breakdowns of spending.",
+      "w": 1440,
+      "h": 1078
+    },
+    {
+      "file": "14-dashboard-dark.jpg",
+      "title": "Dark theme",
+      "caption": "The dashboard in the dark theme.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "16-mobile-dashboard.jpg",
+      "title": "On a phone",
+      "caption": "The dashboard laid out for a phone screen.",
+      "w": 780,
+      "h": 1688
+    }
+  ],
+  "upc": [
+    {
+      "file": "01-form.jpg",
+      "title": "Registration form",
+      "caption": "The public Let's Get Connected form opens with a required date of submission and name, followed by optional phone, email, address, birthdate and baptism date fields.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "02-form-filled.jpg",
+      "title": "Filling in the form",
+      "caption": "A sample attendee is marked as a 1st Time Guest with a baptism date, two information interests, the AMD department and a prayer request. Character counters track the address and prayer request limits.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "03-validation.jpg",
+      "title": "Validation errors",
+      "caption": "Submitting with missing names and a short phone number opens a modal that lists each missing or invalid field. The modal closes on its own after 10 seconds.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "04-success.jpg",
+      "title": "Submission confirmed",
+      "caption": "After the visitor accepts the terms, the registration is saved and a success message thanks them. The message disappears after 5 seconds and the form is cleared.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "05-admin-login.jpg",
+      "title": "Admin sign-in",
+      "caption": "The /admin route asks staff for the admin password before the dashboard loads, with a link back to the main form.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "06-dashboard.jpg",
+      "title": "Admin dashboard",
+      "caption": "The dashboard shows totals for submissions, first time guests, regular attenders and prayer requests above search, date, status, sort, department and interest filters. Each row in the table shows contact details, an attendee status badge, department and requested information.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "07-prayer-request.jpg",
+      "title": "Prayer request",
+      "caption": "Selecting View on a row opens that attendee's prayer request in its own modal, labeled with the attendee's name.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "08-edit.jpg",
+      "title": "Editing a submission",
+      "caption": "Staff choose a record from a list, then edit its fields in a modal prefilled with the saved values. A link returns to the record list, and Update Information saves the changes.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "09-export.jpg",
+      "title": "Export",
+      "caption": "The Export menu downloads the currently filtered records as a PDF or an Excel file.",
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "10-mobile-form.jpg",
+      "title": "Form on a phone",
+      "caption": "At phone width the name fields stack into a single column and the form fills the screen.",
+      "w": 390,
+      "h": 844
+    }
+  ]
+}

@@ -37,7 +37,7 @@ function createClientAutoReply({ name }) {
                             <td width="4%" style="background-color:#FFFFFF;font-size:1px;">&nbsp;</td>
                             <td width="33%" style="background-color:#F8FAFC;border:1px solid #E2E8F0;padding:12px 8px;text-align:center;"><a href="${LINKEDIN_URL}" style="background-color:#F8FAFC;color:#0369A1;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;text-decoration:none;">LinkedIn</a></td>
                             <td width="4%" style="background-color:#FFFFFF;font-size:1px;">&nbsp;</td>
-                            <td width="33%" style="background-color:#F8FAFC;border:1px solid #E2E8F0;padding:12px 8px;text-align:center;"><a href="https://charlesjameswalet-portfolio.vercel.app/#projects" style="background-color:#F8FAFC;color:#0369A1;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;text-decoration:none;">Projects</a></td>
+                            <td width="33%" style="background-color:#F8FAFC;border:1px solid #E2E8F0;padding:12px 8px;text-align:center;"><a href="https://charlesjameswalet-portfolio.vercel.app/#work" style="background-color:#F8FAFC;color:#0369A1;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;text-decoration:none;">Projects</a></td>
                         </tr>
                     </table>
                     <p style="background-color:#FFFFFF;color:#334155;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:23px;margin:28px 0 0;">Best regards,<br><strong style="background-color:#FFFFFF;color:#172033;">CJ Walet</strong><br><span style="background-color:#FFFFFF;color:#64748B;">${PORTFOLIO_ROLE}</span></p>

@@ -1,5 +1,11 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
 .env
-.env.*
-!.env.example
-node_modules/
-.vercel/
+.env.local
+npm-debug.log*
+yarn-error.log*
+tsconfig.tsbuildinfo
+.vercel

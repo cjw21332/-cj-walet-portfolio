@@ -1,0 +1,65 @@
+[
+  {
+    "file": "01-launch.jpg",
+    "title": "Launch",
+    "caption": "The first screen checks the device (Android version, network, camera permission) before the user starts or signs in.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "02-register.jpg",
+    "title": "Create an account",
+    "caption": "Registration with name, email and password, plus consent to the terms and to health-data processing.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "03-goals.jpg",
+    "title": "Calibration: training goal",
+    "caption": "Step 2 of 4 of onboarding. The user picks a goal; progress is saved on the device so setup can be resumed later.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "04-home.jpg",
+    "title": "Home",
+    "caption": "Today’s session, day streak, points and level, daily missions and a nutrition summary in one view.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "05-exercise-library.jpg",
+    "title": "Exercise library",
+    "caption": "Search exercises and filter by muscle group and equipment. Each entry lists target muscles, equipment and difficulty.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "06-nutrition.jpg",
+    "title": "Nutrition",
+    "caption": "Calories and macros left for the day, the meal scanner entry point and today’s logged meals.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "07-meal-review.jpg",
+    "title": "Review a scanned meal",
+    "caption": "The estimate lists detected foods with confidence scores, flags low-confidence items, and lets the user set meal and portion before saving.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "08-quests.jpg",
+    "title": "Quests",
+    "caption": "Level progress, the streak tracker, daily missions and badges.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "09-leaderboard.jpg",
+    "title": "Leaderboard",
+    "caption": "Weekly, monthly and all-time rankings with the user’s own position pinned at the bottom.",
+    "w": 390,
+    "h": 844
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {"file":"01-login.jpg","title":"Sign in","caption":"Staff sign in with a username and password. The card lists the Manager and Cashier demo accounts.","w":1440,"h":900},
+  {"file":"02-register-order.jpg","title":"Cashier register","caption":"The cashier taps menu items to build an order: two Cappuccinos, a Chicken Rice Bowl and a Cheesecake. The order panel shows each line with a quantity stepper, the subtotal, 12% VAT and a ₱464.80 total.","w":1440,"h":900},
+  {"file":"03-senior-pwd-discount.jpg","title":"Senior/PWD discount","caption":"The Senior/PWD toggle on the Chicken Rice Bowl line takes 20% off that item. The totals now show a ₱28.00 discount row and the total drops to ₱433.44.","w":1440,"h":900},
+  {"file":"04-payment.jpg","title":"Take payment","caption":"The payment dialog offers Cash, E-wallet and Card. With cash selected, the cashier picks the ₱500.00 tender button and the dialog shows ₱66.56 change.","w":1440,"h":900},
+  {"file":"05-receipt.jpg","title":"Receipt","caption":"After payment the server saves the sale and the dialog shows the receipt with items, discount, VAT, total, cash and change. The cashier can print it or start a new order.","w":1440,"h":900},
+  {"file":"06-manager-dashboard.jpg","title":"Manager dashboard","caption":"The manager sees today's sales, order count, menu size and low-stock count above the inventory table. Sales today shows the ₱433.44 order from the register.","w":1440,"h":900},
+  {"file":"07-stock-price-edit.jpg","title":"Stock and price edits","caption":"Stock and price are edited directly in the table. Burger was saved at 3 units and now shows Low stock, while the Fries row has unsaved changes and its Save button is active.","w":1440,"h":900},
+  {"file":"08-low-stock-filter.jpg","title":"Low-stock filter","caption":"Ticking Low stock only narrows the table to items with 5 or fewer units. Burger and Fries are listed, and each row has a +10 restock button.","w":1440,"h":900},
+  {"file":"09-add-item.jpg","title":"Add menu item","caption":"The Add item dialog takes a name, category, photo, price and opening stock. The uploaded photo is previewed before the item is added.","w":1440,"h":900},
+  {"file":"10-phone-register.jpg","title":"Register on a phone","caption":"On a phone the menu becomes a two-column grid with category chips. A bar at the bottom shows the item count and order total and scrolls down to the order panel when tapped.","w":390,"h":844}
+]
