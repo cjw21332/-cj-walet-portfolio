@@ -91,7 +91,25 @@ export default function Contact() {
   const err = (k: keyof Fields) => touched[k] && errors[k] ? <p id={`c-${k}-err`} className="mt-1.5 text-sm text-rose-400">{errors[k]}</p> : null
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section">
+    <>
+    {/* Tilted marquee band over a giant outlined word: the hand-off into the contact chapter. */}
+    <div aria-hidden="true" className="relative overflow-hidden pb-10 pt-24">
+      <p className="pointer-events-none select-none whitespace-nowrap text-center font-display text-[11.5vw] font-extrabold uppercase leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgb(var(--sky)/0.28)]" data-speed="0.9">
+        Contact
+      </p>
+      <div className="absolute inset-x-[-5%] top-1/2 -translate-y-1/2 -rotate-[3deg] border-y border-rule bg-paper/80 py-3 backdrop-blur">
+        <div className="marquee-track flex w-max gap-10 font-mono text-[0.8rem] font-medium uppercase tracking-[0.24em] text-muted">
+          {[0, 1, 2].map(k => (
+            <span key={k} className="flex gap-10">
+              {['Open to internships', 'Full-stack web', 'Mobile with Expo', 'React · TypeScript', 'Flask · NestJS · PHP', 'MySQL · MongoDB', 'Quezon City, PH'].map(t => (
+                <span key={t} className="flex items-center gap-10">{t}<span className="text-accent">✦</span></span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+    <section id="contact" aria-labelledby="contact-title" className="section pt-10 lg:pt-16">
       <div className="mb-14 lg:mb-20">
         <h2 id="contact-title" ref={heading} className="chapter-title">Let’s build<br /><span className="text-accent">something</span></h2>
         <p className="mt-6 max-w-[34rem] text-[1.05rem] leading-relaxed text-muted">Looking for internship and entry-level developer roles. I reply within a day or two.</p>
@@ -129,5 +147,6 @@ export default function Contact() {
         </form>
       </div>
     </section>
+    </>
   )
 }

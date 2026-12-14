@@ -1,39 +1,50 @@
-import { useEffect, useLayoutEffect, type RefObject } from 'react'
+import { createElement, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ScrollSmoother } from 'gsap/ScrollSmoother'
 import { SplitText } from 'gsap/SplitText'
-import Lenis from 'lenis'
 
-gsap.registerPlugin(ScrollTrigger, SplitText)
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText)
+// Dev only: lets the timelines be inspected from the console.
+if (import.meta.env.DEV) Object.assign(window, { gsap, ScrollTrigger })
 
 // ?motion=on forces full motion (for reviewing animations on machines that report reduced motion).
 export const reducedMotion = () => !location.search.includes('motion=on') && matchMedia('(prefers-reduced-motion: reduce)').matches
 export const EASE = 'expo.out'
 
-let lenis: Lenis | null = null
-export const getLenis = () => lenis
+let smoother: ScrollSmoother | null = null
 
-/** Inertial scrolling driven by GSAP's ticker so ScrollTrigger and Lenis share one clock. Off for reduced motion. */
-export function useSmoothScroll() {
-  useEffect(() => {
-    if (reducedMotion()) return
-    lenis = new Lenis({ duration: 1.15, anchors: { offset: -72 }, smoothWheel: true })
-    lenis.on('scroll', ScrollTrigger.update)
-    const tick = (t: number) => lenis?.raf(t * 1000)
-    gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
-    return () => {
-      gsap.ticker.remove(tick)
-      lenis?.destroy()
-      lenis = null
+/**
+ * GSAP ScrollSmoother around the page: inertial scroll plus data-speed / data-lag parallax.
+ * Children mount only after the smoother exists, so every ScrollTrigger is created against it.
+ * Reduced motion: native scrolling, no smoother.
+ */
+export function SmoothScroll({ children }: { children: ReactNode }) {
+  const wrapper = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const [ready, setReady] = useState(false)
+  useLayoutEffect(() => {
+    if (!reducedMotion()) {
+      smoother = ScrollSmoother.create({ wrapper: wrapper.current!, content: content.current!, smooth: 1, effects: true, smoothTouch: 0.1 })
     }
+    setReady(true)
+    return () => { smoother?.kill(); smoother = null }
   }, [])
+  useLayoutEffect(() => {
+    if (!ready) return
+    ScrollTrigger.refresh()
+    // Content mounts after the browser's own hash jump, so honour deep links (#work) here.
+    const id = location.hash.slice(1)
+    if (id) requestAnimationFrame(() => scrollToId(id))
+  }, [ready])
+  return createElement('div', { id: 'smooth-wrapper', ref: wrapper },
+    createElement('div', { id: 'smooth-content', ref: content }, ready ? children : null))
 }
 
 export function scrollToId(id: string) {
   const el = document.getElementById(id)
   if (!el) return
-  if (lenis) lenis.scrollTo(el, { offset: -72 })
+  if (smoother) smoother.scrollTo(el, true, 'top 72px')
   else el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })
 }
 
@@ -44,7 +55,7 @@ export function useSplitReveal(ref: RefObject<HTMLElement>, opts: { type?: 'line
     if (!el || reducedMotion()) return
     const type = opts.type ?? 'lines'
     const ctx = gsap.context(() => {
-      const split = SplitText.create(el, { type: type === 'lines' ? 'lines' : `lines,${type}`, mask: 'lines', linesClass: 'split-line' })
+      const split = SplitText.create(el, { type: type === 'lines' ? 'lines' : type === 'chars' ? 'lines,words,chars' : 'lines,words', mask: 'lines', linesClass: 'split-line' })
       const targets = type === 'lines' ? split.lines : type === 'chars' ? split.chars : split.words
       gsap.from(targets, {
         yPercent: 110,
@@ -78,4 +89,4 @@ export function useScrubWords(ref: RefObject<HTMLElement>) {
   }, [])
 }
 
-export { gsap, ScrollTrigger }
+export { gsap, ScrollTrigger, SplitText }

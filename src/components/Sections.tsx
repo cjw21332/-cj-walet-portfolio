@@ -1,12 +1,15 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { certs, education, experience, GITHUB, projects, skills, type Cert } from '../data/content'
-import { gsap, reducedMotion, useScrubWords, useSplitReveal } from '../lib/motion'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { motion } from 'framer-motion'
+import { certs, education, experience, GITHUB, projects, skills, type Cert, type Project } from '../data/content'
+import walkthroughs from '../data/walkthroughs.json'
+import languages from '../data/languages.json'
+import { gsap, reducedMotion, SplitText, useSplitReveal } from '../lib/motion'
 import Activity from './Activity'
 import Walkthrough from './Walkthrough'
-import ProjectStrip from './ProjectStrip'
-import languages from '../data/languages.json'
+import SkylinePanel from './SkylinePanel'
 
 const month = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+const shots = walkthroughs as Record<string, { file: string; title: string; w: number; h: number }[]>
 
 function Section({ id, title, note, children }: { id: string; title: string; note?: ReactNode; children: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null)
@@ -22,77 +25,179 @@ function Section({ id, title, note, children }: { id: string; title: string; not
   )
 }
 
-/** Opening statement between the hero and the work: words light up as the reader scrolls through it. */
-export function Statement() {
-  const p = useRef<HTMLParagraphElement>(null)
-  useScrubWords(p)
+/** Letters roll up to a sky copy on hover/focus/active: the reference's stagger-hover, done in CSS. */
+export function Roll({ text }: { text: string }) {
   return (
-    <section aria-label="About" className="page py-28 lg:py-44">
-      <p ref={p} className="max-w-[60rem] font-display text-[clamp(1.7rem,4vw,3.4rem)] font-bold leading-[1.12] tracking-[-0.015em]">
-        I turn the daily work behind a counter, a site office, a library desk and a parish registry into software people can run on.
-        Eight systems so far, built for the web and for phones, from the database to the last button.
-      </p>
+    <span className="roll" aria-label={text}>
+      {[...text].map((c, i) => (
+        <span key={i} aria-hidden="true" className="roll-char">
+          <span className="roll-inner" style={{ transitionDelay: `${i * 18}ms` }}>
+            <span>{c === ' ' ? ' ' : c}</span>
+            <span className="text-sky">{c === ' ' ? ' ' : c}</span>
+          </span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** Pinned statement: the screen holds while the words fill in one by one (200vh of scroll for one paragraph). */
+export function Statement() {
+  const outer = useRef<HTMLElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  const p = useRef<HTMLParagraphElement>(null)
+  const still = useMemo(reducedMotion, [])
+  useLayoutEffect(() => {
+    if (still) return
+    const ctx = gsap.context(() => {
+      const split = SplitText.create(p.current!, { type: 'words' })
+      gsap.set(split.words, { opacity: 0.14 })
+      gsap.to(split.words, {
+        opacity: 1, stagger: 0.18, ease: 'none',
+        scrollTrigger: { trigger: outer.current, start: 'top top', end: 'bottom bottom', pin: inner.current, pinSpacing: false, anticipatePin: 1, scrub: 0.6 },
+      })
+    }, outer)
+    return () => ctx.revert()
+  }, [])
+  return (
+    <section ref={outer} aria-label="What I do" className={still ? 'py-28' : 'relative h-[200vh]'}>
+      <div ref={inner} className={still ? '' : 'flex h-[100svh] items-center'}>
+        <div className="page">
+          <p ref={p} className="max-w-[62rem] font-display text-[clamp(1.75rem,4.2vw,3.6rem)] font-bold leading-[1.1] tracking-[-0.015em]">
+            <span className="text-sky">Building</span> for the counter, the site office, the library desk and the parish registry. Software people
+            run their day on, built for the web and for phones, from the database to the last button.
+          </p>
+        </div>
+      </div>
     </section>
   )
 }
 
-/** The walkthrough tilts up out of 3D space as it reaches the reader, like a screen being set down on a desk. */
-function Tilt({ children }: { children: ReactNode }) {
-  const el = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (!el.current || reducedMotion()) return
-    const ctx = gsap.context(() => {
-      gsap.fromTo(el.current, { rotateX: 24, scale: 0.9, y: 80, opacity: 0.3 }, {
-        rotateX: 0, scale: 1, y: 0, opacity: 1, ease: 'none',
-        scrollTrigger: { trigger: el.current, start: 'top 95%', end: 'top 45%', scrub: 0.6 },
-      })
-    }, el)
-    return () => ctx.revert()
-  }, [])
+const norm = (s: string) => s.toLowerCase().replace(/ (8|atlas)$/, '').replace('html & css', 'css').replace('git & github', 'git')
+const usedIn = (skill: string) => projects.filter(p => p.stack.some(s => norm(s) === norm(skill))).map(p => p.name)
+
+export function Skills() {
+  const [active, setActive] = useState(0)
+  const group = skills[active]
   return (
-    <div style={{ perspective: '1400px' }}>
-      <div ref={el} style={{ transformOrigin: '50% 100%', willChange: 'transform' }}>{children}</div>
-    </div>
+    <Section id="skills" title="Skills" note="Pick a discipline to see the technologies and which of my projects use them.">
+      <div className="grid items-start gap-10 md:min-h-[28rem] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <ul role="tablist" aria-label="Skill disciplines" className="space-y-1">
+          {skills.map((s, i) => (
+            <li key={s.group} role="presentation">
+              <button type="button" role="tab" aria-selected={i === active} aria-controls="skill-panel" data-active={i === active}
+                onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)}
+                className={`block py-1 font-display text-[clamp(2.2rem,4.6vw,3.8rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.04em] transition-colors ${i === active ? 'text-ink' : 'text-muted/50 hover:text-ink'}`}>
+                <Roll text={s.group} />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div id="skill-panel" role="tabpanel" aria-label={group.group} className="relative border-l border-rule pl-6 sm:pl-10">
+          <div key={group.group} className="wt-fade">
+            <p className="meta uppercase">{group.items.length} technologies</p>
+            <ul className="mt-6 divide-y divide-rule">
+              {group.items.map(item => {
+                const used = usedIn(item)
+                return (
+                  <li key={item} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5">
+                    <span className="text-[1.15rem] font-semibold">{item}</span>
+                    <span className="meta text-right">{used.length ? `${used.length} project${used.length > 1 ? 's' : ''} · ${used.slice(0, 3).join(', ')}${used.length > 3 ? ' …' : ''}` : 'Coursework & tooling'}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </Section>
   )
 }
 
-function ProjectTitle({ children }: { children: ReactNode }) {
-  const h = useRef<HTMLHeadingElement>(null)
-  useSplitReveal(h, { type: 'lines' })
-  return <h3 ref={h} className="font-display text-[clamp(1.75rem,2.05vw,2.2rem)] font-extrabold leading-[1.02] tracking-[-0.02em]">{children}</h3>
-}
+const TONES = [
+  { bg: '#12204A', fg: '#E6EEFF' }, { bg: '#3A63FF', fg: '#FFFFFF' }, { bg: '#0F1834', fg: '#E6EEFF' }, { bg: '#1D3B8F', fg: '#FFFFFF' },
+  { bg: '#8DB6FF', fg: '#0A1124' }, { bg: '#16285C', fg: '#E6EEFF' }, { bg: '#2B4FD1', fg: '#FFFFFF' }, { bg: '#0C1530', fg: '#E6EEFF' },
+]
 
-export function Work() {
+function Panel({ p, i, active, onActivate, onOpen }: { p: Project; i: number; active: boolean; onActivate: () => void; onOpen: () => void }) {
+  const cover = shots[p.shots]?.[0]
+  const phone = cover && cover.h > cover.w
+  const tone = TONES[i % TONES.length]
   return (
-    <Section id="work" title="Selected work" note="Eight systems from college, newest first. Each date is the repository’s first commit on GitHub.">
-      <div className="-mx-5 mb-28 sm:-mx-8 lg:-mx-12 lg:mb-40"><ProjectStrip /></div>
-      <ol className="space-y-28 lg:space-y-40">
-        {projects.map((p, i) => (
-          <li key={p.repo} id={`p-${p.repo}`} className="grid scroll-mt-24 gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <div className="lg:sticky lg:top-28">
-                <p className="meta flex flex-wrap gap-x-3">
-                  <span className="text-sky">{String(i + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
-                  <time dateTime={p.started}>{month(p.started)}</time>
-                  <span>{p.platform}</span>
-                </p>
-                <div className="mt-4"><ProjectTitle>{p.name}</ProjectTitle></div>
-                <p className="mt-5 leading-relaxed text-ink/85">{p.summary}</p>
-                <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Stack">
-                  {p.stack.map(s => <li key={s} className="rounded-full border border-rule px-2.5 py-1 font-mono text-[0.72rem] text-muted">{s}</li>)}
-                </ul>
-                <a className="group mt-6 inline-flex items-center gap-2 font-mono text-[0.8rem] text-sky hover:text-ink" href={`https://github.com/${GITHUB}/${p.repo}`} target="_blank" rel="noreferrer">
-                  github.com/{GITHUB}/{p.repo}
-                  <span aria-hidden="true" className="inline-block transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+    <motion.li layout animate={{ flexGrow: active ? 8 : 1 }} transition={{ type: 'spring', stiffness: 90, damping: 26 }}
+      onMouseEnter={onActivate} onFocus={onActivate} onClick={onActivate}
+      className="relative min-w-0 cursor-pointer overflow-hidden rounded-[1.4rem] border border-white/10 lg:h-full lg:basis-0"
+      style={{ background: tone.bg, color: tone.fg }}>
+      <div className={`flex h-full flex-col p-5 lg:p-7 ${active ? '' : 'lg:items-center lg:justify-between'}`}>
+        <div className={`flex items-center justify-between gap-4 font-mono text-[0.72rem] uppercase tracking-[0.14em] opacity-80 ${active ? '' : 'lg:flex-col'}`}>
+          <span>{String(i + 1).padStart(2, '0')}</span>
+          <span>{p.started.slice(0, 4)}</span>
+        </div>
+        {!active && (
+          <h3 className="mt-3 font-display text-xl font-extrabold tracking-tight lg:mt-0 lg:rotate-180 lg:text-[1.35rem] lg:[writing-mode:vertical-rl]">
+            <button type="button" aria-expanded={false} onFocus={onActivate} className="text-left">{p.name}</button>
+          </h3>
+        )}
+        {active && (
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-5 flex min-h-0 flex-1 flex-col gap-6 lg:flex-row">
+            <div className="flex min-w-0 flex-col lg:w-[52%] lg:shrink-0">
+              <h3 className="font-display text-[clamp(1.35rem,1.62vw,1.85rem)] font-extrabold leading-[1.02] tracking-[-0.02em]">{p.name}</h3>
+              <p className="mt-2 font-mono text-[0.75rem] opacity-80">{month(p.started)} · {p.platform}</p>
+              <p className="mt-4 text-[0.95rem] leading-relaxed opacity-90">{p.summary}</p>
+              <p className="mt-4 font-mono text-[0.72rem] leading-relaxed opacity-75">{p.stack.join(' · ')}</p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-6">
+                <button type="button" onClick={e => { e.stopPropagation(); onOpen() }}
+                  className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-white px-4 text-sm font-semibold text-[#0A1124] transition-transform hover:scale-[1.03]">
+                  Walkthrough · {shots[p.shots]?.length ?? 0} screens
+                </button>
+                <a href={`https://github.com/${GITHUB}/${p.repo}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
+                  className="inline-flex h-10 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold opacity-90 hover:opacity-100" style={{ borderColor: 'currentColor' }}>
+                  Repository ↗
                 </a>
               </div>
             </div>
-            <div className="min-w-0 lg:col-span-8">
-              <Tilt><Walkthrough slug={p.shots} name={p.name} source={p.source} /></Tilt>
-            </div>
-          </li>
+            {cover && (
+              <div className={`relative min-h-[12rem] flex-1 overflow-hidden rounded-xl bg-black/20 ${phone ? 'flex items-end justify-center pt-4' : ''}`}>
+                <img src={`/shots/${p.shots}/${cover.file}`} alt={cover.title} width={cover.w} height={cover.h} loading="lazy"
+                  className={phone ? 'h-full max-h-[26rem] w-auto rounded-t-lg object-cover object-top shadow-2xl' : 'absolute inset-0 h-full w-full object-cover object-left-top'} />
+              </div>
+            )}
+          </motion.div>
+        )}
+      </div>
+    </motion.li>
+  )
+}
+
+export function Work() {
+  const [active, setActive] = useState(0)
+  const [open, setOpen] = useState<Project | null>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const show = (p: Project) => { setOpen(p); requestAnimationFrame(() => dialog.current?.showModal()) }
+  return (
+    <Section id="work" title="Selected work" note="Eight systems from college, newest first by first commit. Open any one for a walkthrough of its real screens.">
+      <ol className="flex flex-col gap-3 lg:h-[36rem] lg:flex-row" aria-label="Projects">
+        {projects.map((p, i) => (
+          <Panel key={p.repo} p={p} i={i} active={i === active} onActivate={() => setActive(i)} onOpen={() => show(p)} />
         ))}
       </ol>
+
+      <dialog ref={dialog} onClose={() => setOpen(null)} aria-labelledby="wt-dialog-title"
+        className="viewer m-auto max-h-[94vh] w-[min(96vw,72rem)] overflow-y-auto rounded-2xl border border-rule bg-paper p-0 text-ink">
+        {open && (
+          <div className="p-5 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="meta">{month(open.started)} · {open.platform}</p>
+                <h3 id="wt-dialog-title" className="mt-1 font-display text-3xl font-extrabold tracking-tight">{open.name}</h3>
+              </div>
+              <button type="button" onClick={() => dialog.current?.close()} className="btn-quiet h-10 px-4 text-sm" autoFocus>Close</button>
+            </div>
+            <Walkthrough slug={open.shots} name={open.name} source={open.source} />
+          </div>
+        )}
+      </dialog>
     </Section>
   )
 }
@@ -140,15 +245,14 @@ export function Experience() {
 
 export function GitHubActivity() {
   return (
-    <Section id="activity" title="GitHub" note={<>Contributions on <a className="link" href={`https://github.com/${GITHUB}`} target="_blank" rel="noreferrer">github.com/{GITHUB}</a>, public and private, by year since the account opened in November 2024.</>}>
+    <Section id="activity" title="GitHub" note={<>Live from <a className="link" href={`https://github.com/${GITHUB}`} target="_blank" rel="noreferrer">github.com/{GITHUB}</a>: contributions by year, the whole history in 3D, and the languages in my public code.</>}>
       <div className="surface p-4 sm:p-6"><Activity /></div>
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="surface p-6 lg:col-span-12">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h3 className="font-display text-lg font-extrabold uppercase tracking-tight">Top languages</h3>
-            <p className="meta">Share of code in {languages.scope}, {languages.generatedAt}</p>
-          </div>
-          <ul className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="lg:col-span-8"><SkylinePanel /></div>
+        <div className="surface p-6 lg:col-span-4">
+          <h3 className="font-display text-lg font-extrabold uppercase tracking-tight">Top languages</h3>
+          <p className="meta mt-1">Share of code in public repositories, {languages.generatedAt}</p>
+          <ul className="mt-6 space-y-4">
             {languages.top.map((l, i) => (
               <li key={l.name}>
                 <div className="flex items-baseline justify-between"><span className="font-semibold">{l.name}</span><span className="font-mono text-sm text-sky">{l.share}%</span></div>
@@ -160,25 +264,6 @@ export function GitHubActivity() {
           </ul>
         </div>
       </div>
-    </Section>
-  )
-}
-
-export function Skills() {
-  return (
-    <Section id="skills" title="Skills" note="What the projects above are built with.">
-      <dl className="grid gap-px overflow-hidden rounded-2xl border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-3 [&>*:last-child]:sm:col-span-2 lg:[&>*:last-child]:col-span-2">
-        {skills.map(s => (
-          <div key={s.group} className="bg-paper p-6 transition-colors hover:bg-raised">
-            <dt className="font-display text-lg font-extrabold uppercase tracking-tight text-sky">{s.group}</dt>
-            <dd className="mt-4">
-              <ul className="flex flex-wrap gap-1.5">
-                {s.items.map(it => <li key={it} className="rounded-full bg-raised px-3 py-1 text-[0.85rem]">{it}</li>)}
-              </ul>
-            </dd>
-          </div>
-        ))}
-      </dl>
     </Section>
   )
 }

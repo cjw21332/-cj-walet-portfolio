@@ -26,8 +26,6 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
   body { @apply bg-paper text-ink font-sans antialiased; }
   ::selection { background: rgb(var(--accent) / 0.35); color: rgb(var(--ink)); }
   :focus-visible { outline: 2px solid rgb(var(--sky)); outline-offset: 3px; border-radius: 4px; }
@@ -37,7 +35,7 @@
 @layer components {
   .page { @apply mx-auto w-full max-w-page px-5 sm:px-8 lg:px-12; }
   .section { @apply page relative py-24 lg:py-36; }
-  .chapter-title { @apply font-display font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(2.1rem,7vw,6rem)] break-words; }
+  .chapter-title { @apply font-display font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(1.7rem,7vw,6rem)] break-words; }
   .meta { @apply font-mono text-[0.78rem] text-muted; }
   .link { @apply underline decoration-rule decoration-1 underline-offset-[4px] transition-colors hover:decoration-sky hover:text-sky; }
   .btn { @apply inline-flex h-12 items-center gap-2 rounded-full px-6 text-[0.95rem] font-semibold transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98]; }
@@ -55,6 +53,18 @@
 
 /* Split-text reveal: words/chars start masked below their line; GSAP lifts them. Visible by default if JS fails. */
 .split-line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.06em; }
+
+/* Rolling letters (hover/focus/active): each glyph is a 1em window over two stacked copies. */
+.roll { display: inline-block; white-space: nowrap; }
+.roll-char { display: inline-block; overflow: hidden; height: 1em; line-height: 1; vertical-align: top; }
+.roll-inner { display: flex; flex-direction: column; transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1); }
+.roll-inner > span { height: 1em; }
+button:hover .roll-inner, button:focus-visible .roll-inner, a:hover .roll-inner, [data-active='true'] .roll-inner { transform: translateY(-50%); }
+
+/* Contact marquee: an endless tilted band. Paused for reduced motion. */
+@keyframes marquee { to { transform: translateX(-33.333%); } }
+.marquee-track { animation: marquee 36s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
 
 /* GitHub contribution graph: a faithful replica of github.com's profile calendar (Primer tokens), so its own font and colors. */
 .gh {

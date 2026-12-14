@@ -1,63 +1,88 @@
-import { useRef, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { gsap, reducedMotion, useSplitReveal } from '../lib/motion'
 
-/** Portrait card that leans toward the pointer in 3D, with a light sheen that follows it. */
-function TiltCard() {
-  const card = useRef<HTMLDivElement>(null)
-  const sheen = useRef<HTMLDivElement>(null)
-  const still = reducedMotion()
-
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    if (still || e.pointerType !== 'mouse' || !card.current) return
-    const r = card.current.getBoundingClientRect()
-    const x = (e.clientX - r.left) / r.width - 0.5
-    const y = (e.clientY - r.top) / r.height - 0.5
-    gsap.to(card.current, { rotateY: x * 16, rotateX: -y * 16, duration: 0.6, ease: 'power3.out' })
-    gsap.to(sheen.current, { opacity: 1, background: `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgb(var(--sky) / 0.28), transparent 55%)`, duration: 0.4 })
-  }
-  const leave = () => {
-    if (!card.current) return
-    gsap.to(card.current, { rotateX: 0, rotateY: 0, duration: 0.9, ease: 'elastic.out(1, 0.6)' })
-    gsap.to(sheen.current, { opacity: 0, duration: 0.4 })
-  }
-
+/** Two faces of one card: a cobalt "CJ" front, and the portrait on the back (rotated 180deg). */
+export function CardFaces() {
+  const face = 'absolute inset-0 overflow-hidden rounded-[1.4rem] border border-rule shadow-[0_40px_90px_-30px_rgb(var(--accent)/0.65)] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]'
   return (
-    <div className="mx-auto w-full max-w-[22rem]" style={{ perspective: '1000px' }} onPointerMove={move} onPointerLeave={leave}>
-      <div ref={card} className="relative overflow-hidden rounded-[1.75rem] border border-rule bg-raised shadow-[0_40px_90px_-40px_rgb(var(--accent)/0.6)]" style={{ transformStyle: 'preserve-3d' }}>
-        <img src="/img/portrait-720.jpg" alt="Charles James Walet" width={720} height={720} loading="lazy" className="aspect-[4/5] w-full object-cover" />
-        <div ref={sheen} aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper/95 via-paper/60 to-transparent p-5 pt-16">
-          <p className="font-display text-xl font-extrabold uppercase tracking-tight">CJ Walet</p>
-          <p className="meta mt-1">Quezon City, Philippines</p>
-        </div>
+    <>
+      <div className={`${face} flex flex-col justify-between bg-accent p-4 text-left text-white`}
+        style={{ backgroundImage: 'linear-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.09) 1px, transparent 1px)', backgroundSize: '18px 18px' }}>
+        <span className="font-mono text-[0.6rem] uppercase tracking-[0.2em] opacity-80">Est. 2024</span>
+        <span className="font-display text-[3.2rem] font-extrabold leading-none tracking-tight">CJ</span>
+        <span className="font-mono text-[0.6rem] uppercase tracking-[0.2em] opacity-80">Web · Mobile</span>
       </div>
-    </div>
+      <div className={`${face} [transform:rotateY(180deg)]`}>
+        <img src="/img/portrait-720.jpg" alt="Portrait of Charles James Walet" width={720} height={720} className="h-full w-full object-cover" />
+      </div>
+    </>
   )
 }
 
+/**
+ * On wider screens the card starts small under the hero name and, as About scrolls into place,
+ * travels down, grows to fill its slot and turns over to show the portrait (scrubbed to scroll).
+ */
 export default function About() {
+  const card = useRef<HTMLDivElement>(null)
   const h = useRef<HTMLHeadingElement>(null)
   useSplitReveal(h, { type: 'chars' })
+
+  useLayoutEffect(() => {
+    const el = card.current
+    if (!el || reducedMotion() || innerWidth < 640) return
+    let ctx: gsap.Context | undefined
+    const frame = requestAnimationFrame(() => {
+      const name = document.querySelector('#top h1')
+      if (!name) return
+      ctx = gsap.context(() => {
+        const n = name.getBoundingClientRect()
+        const end = el.getBoundingClientRect()
+        const w = 150, hgt = 190
+        gsap.set(el, { width: w, height: hgt })
+        const start = el.getBoundingClientRect()
+        gsap.set(el, { x: innerWidth / 2 - w / 2 - start.left, y: n.bottom + 28 - start.top, rotateY: 0, autoAlpha: 0 })
+        gsap.to(el, { autoAlpha: 1, duration: 1.6, delay: 1.1, ease: 'power2.out' })
+        gsap.to(el, {
+          x: 0, y: 0, width: end.width, height: end.height, rotateY: 180, ease: 'none',
+          scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'top 15%', scrub: 1.5 },
+        })
+      })
+    })
+    return () => { cancelAnimationFrame(frame); ctx?.revert() }
+  }, [])
+
   return (
-    <section id="about" aria-labelledby="about-title" className="section">
-      <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-5"><TiltCard /></div>
-        <div className="lg:col-span-7">
-          <h2 id="about-title" ref={h} className="chapter-title">Hi, I’m CJ</h2>
-          <div className="mt-8 max-w-[38rem] space-y-5 text-[1.075rem] leading-relaxed text-ink/85">
-            <p>
-              I’m a 4th-year BSIT student at Quezon City University. I like the part of software where it meets a real place: the cashier who needs
-              change shown before the customer asks, the site office tracking materials and payroll, the parish staff exporting every registration to Excel in one click.
-            </p>
-            <p>
-              Most of what I build is full stack. React and TypeScript on the front, Flask, NestJS, Express or plain PHP behind it, and MySQL or MongoDB
-              underneath. I spent seven weeks as an IT technician intern at Concentrix, keeping workstations running for the people who depend on them.
-            </p>
+    <section id="about" aria-labelledby="about-title" className="relative z-20 py-24 sm:flex sm:min-h-[100svh] sm:items-center lg:py-32">
+      <div className="page grid gap-12 sm:grid-cols-3 sm:items-end sm:gap-10 lg:gap-14">
+        <div data-speed="1.06">
+          <h2 id="about-title" ref={h} className="font-display text-[clamp(2.2rem,4.4vw,4rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.025em]">Hi, I’m CJ</h2>
+          <p className="mt-6 text-[1.2rem] font-semibold leading-relaxed text-ink/80">
+            A 4th-year BSIT student at Quezon City University who builds full-stack systems for the web and for phones.
+          </p>
+        </div>
+
+        <div className="mx-auto w-full max-w-[19rem]">
+          <div ref={card} className="relative aspect-[4/5] w-full" style={{ transformStyle: 'preserve-3d' }}>
+            <div className="hidden h-full w-full sm:block" style={{ transformStyle: 'preserve-3d' }}><CardFaces /></div>
+            <img src="/img/portrait-720.jpg" alt="Portrait of Charles James Walet" width={720} height={720}
+              className="h-full w-full rounded-[1.4rem] border border-rule object-cover sm:hidden" />
           </div>
-          <dl className="mt-10 grid max-w-[38rem] grid-cols-3 gap-6 border-t border-rule pt-6">
-            <div><dt className="meta">Systems built</dt><dd className="mt-1 font-display text-3xl font-extrabold">8</dd></div>
-            <div><dt className="meta">Certifications</dt><dd className="mt-1 font-display text-3xl font-extrabold">9</dd></div>
-            <div><dt className="meta">Graduating</dt><dd className="mt-1 font-display text-3xl font-extrabold">2027</dd></div>
+        </div>
+
+        <div data-speed="0.94" className="space-y-5 text-[1.02rem] leading-relaxed text-ink/80">
+          <p>
+            I like the part of software where it meets a real place: the cashier who needs change shown before the customer asks, the site office
+            tracking materials and payroll, the parish staff exporting every registration to Excel in one click.
+          </p>
+          <p>
+            React and TypeScript on the front; Flask, NestJS, Express or PHP behind it; MySQL or MongoDB underneath. Seven weeks as an IT technician
+            intern at Concentrix taught me what keeping systems running for other people actually takes.
+          </p>
+          <dl className="grid grid-cols-3 gap-4 border-t border-rule pt-5">
+            <div><dt className="meta">Systems</dt><dd className="mt-1 font-display text-2xl font-extrabold">8</dd></div>
+            <div><dt className="meta">Certificates</dt><dd className="mt-1 font-display text-2xl font-extrabold">9</dd></div>
+            <div><dt className="meta">Graduating</dt><dd className="mt-1 font-display text-2xl font-extrabold">2027</dd></div>
           </dl>
         </div>
       </div>

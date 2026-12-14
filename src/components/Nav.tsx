@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { scrollToId } from '../lib/motion'
+import { gsap, scrollToId } from '../lib/motion'
 
 export const SECTIONS = [
   { id: 'about', label: 'About' },
@@ -14,24 +14,21 @@ export const SECTIONS = [
 
 function useActiveSection() {
   const [active, setActive] = useState<string | null>(null)
-  // Measure on scroll rather than IntersectionObserver: pinned sections add spacers that confuse observer order.
+  // Measured on GSAP's ticker: ScrollSmoother moves content after the native scroll event, and pins add spacers.
   useEffect(() => {
-    let frame = 0
+    let last: string | null | undefined
     const measure = () => {
-      frame = 0
       const mid = innerHeight * 0.5
       let current: string | null = null
       for (const s of SECTIONS) {
         const el = document.getElementById(s.id)
         if (el && el.getBoundingClientRect().top <= mid) current = s.id
       }
-      setActive(current)
+      if (current !== last) { last = current; setActive(current) }
     }
-    const on = () => { if (!frame) frame = requestAnimationFrame(measure) }
     measure()
-    window.addEventListener('scroll', on, { passive: true })
-    window.addEventListener('resize', on)
-    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(frame) }
+    gsap.ticker.add(measure)
+    return () => gsap.ticker.remove(measure)
   }, [])
   return active
 }
