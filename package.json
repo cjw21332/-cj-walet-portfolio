@@ -6,13 +6,11 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/snapshot-contributions.cjs || echo \"contributions refresh failed, keeping bundled snapshot\"",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr --logLevel warn && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "test": "node scripts/calendar.test.ts && node scripts/city.test.ts && node scripts/unpack.test.ts && node scripts/scroll.test.ts && node scripts/mailer.test.cjs"
   },
   "dependencies": {
-    "@react-three/drei": "^9.114.3",
-    "@react-three/fiber": "^8.17.10",
-    "framer-motion": "^11.15.0",
     "gsap": "^3.15.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -21,6 +19,7 @@
   "devDependencies": {
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",

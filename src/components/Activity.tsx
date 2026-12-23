@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import snapshot from '../data/contributions.json'
-import { describe, monthLabels, toWeeks, type Cell, type Day } from '../lib/calendar'
+import { describe, isoToday, monthLabels, toWeeks, type Cell, type Day } from '../lib/calendar'
 import { GITHUB } from '../data/content'
 
 type Calendar = { total: number; days: Day[] }
-type Snapshot = { years: number[]; last: Calendar; byYear: Record<string, Calendar> }
+type Snapshot = { generatedAt: string; years: number[]; last: Calendar; byYear: Record<string, Calendar> }
 const snap = snapshot as unknown as Snapshot
 type View = 'last' | number
 
@@ -16,10 +16,13 @@ export default function Activity() {
   const [live, setLive] = useState<Record<string, Calendar>>({})
   const [loading, setLoading] = useState(false)
   const key = String(view)
+  // The page is prerendered, so the first paint must use the build's date, not the visitor's.
+  const [today, setToday] = useState(snap.generatedAt.slice(0, 10))
+  useEffect(() => setToday(isoToday()), [])
 
   // Snapshot renders instantly; the API (GitHub GraphQL on Vercel) replaces it when it answers.
   useEffect(() => {
-    if (live[key]) return
+    if (live[key]) return setLoading(false)
     const ctrl = new AbortController()
     setLoading(true)
     fetch(`/api/github-contributions${view === 'last' ? '' : `?year=${view}`}`, { signal: ctrl.signal })
@@ -35,7 +38,7 @@ export default function Activity() {
   }, [key])
 
   const data = live[key] ?? (view === 'last' ? snap.last : snap.byYear[key]) ?? { total: 0, days: [] }
-  const weeks = useMemo(() => toWeeks(data.days), [data])
+  const weeks = useMemo(() => toWeeks(data.days, today), [data, today])
   const months = useMemo(() => monthLabels(weeks), [weeks])
   const selectedYear = view === 'last' ? years[0] : view
 
@@ -85,7 +88,7 @@ function Graph({ weeks, months, dim }: { weeks: Cell[][]; months: { col: number;
   const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null)
 
   // Like github.com on narrow screens: start scrolled to the most recent weeks.
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = scroller.current
     if (el) el.scrollLeft = el.scrollWidth
     setFocus(null)

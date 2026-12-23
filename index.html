@@ -2,23 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="theme-color" content="#0A1124" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="/favicon.ico" />
-    <title>CJ Walet | Web &amp; Mobile Developer, Quezon City</title>
-    <meta name="description" content="Charles James “CJ” Walet, BSIT student at Quezon City University. Point-of-sale, admin suites, ordering systems and a fitness app, built for the web and phones." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050f30" />
+    <!--app-head-->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-    <script>
-      // Apply the saved theme before first paint to avoid a flash.
-      try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light') } catch (e) {}
-      // Motion is on by default; only an explicit visitor choice turns it off.
-      try { if (localStorage.getItem('motion') === 'off' || location.search.includes('motion=off')) document.documentElement.classList.add('reduce-motion') } catch (e) {}
-    </script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Overpass:wght@400;600;800&display=swap" />
+    <script src="/boot.js"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/entry-client.tsx"></script>
   </body>
 </html>

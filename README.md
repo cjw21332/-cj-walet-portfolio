@@ -1,49 +1,52 @@
-# CJ Walet Portfolio
+# cjwalet.is-a.dev
 
-Personal portfolio of Charles James “CJ” J. Walet, BSIT student at Quezon City University: web and mobile systems, internship experience, GitHub activity, credentials and contact.
+Portfolio of Charles James "CJ" Walet, web and mobile developer in Quezon City. Eight systems sit on one long counter, each running its real screens. The city outside the window is this account's GitHub history: one tower per day with contributions.
 
-Live: https://charlesjameswalet-portfolio.vercel.app
+## How it is built
 
-## Stack
+- React 18, TypeScript, Vite and Tailwind CSS. Every page is prerendered to HTML, so it reads without JavaScript.
+- The counter is modelled, lit and baked in Blender by script (`scene/`), then drawn with three.js (`src/scene/counter.ts`). It loads after the page is usable and only redraws when something moves.
+- Without WebGL, on data saver, or with motion switched off, rendered stills take its place.
+- Two Vercel functions in `api/`: the contact form and the contribution calendar.
 
-- React 18, TypeScript, Vite, Tailwind CSS
-- three.js via @react-three/fiber and drei (hero contribution skyline, lazy-loaded)
-- framer-motion (navigation indicator, mobile menu)
-- Vercel serverless functions in `api/` (CommonJS, see `api/package.json`)
-
-## Sections
-
-- **Work**: eight projects in order of first commit, each with a captioned screen walkthrough (`public/shots/<project>/manifest.json`)
-- **Experience**: Concentrix internship
-- **GitHub**: contribution calendar with a year selector, a replica of the github.com profile graph
-- **Skills**, **Credentials** (certificate PDF viewer), **Education**, **Contact** (hCaptcha + email)
+| Folder | What is in it |
+| --- | --- |
+| `src/pages` | Home, project page, project list, not found |
+| `src/data` | All text and facts. `cases.json` holds each project's parts, decisions and limits, linked to exact commits |
+| `src/scene` | The live counter and the contribution city |
+| `scene` | Blender source for the counter, and the printed props in `scene/art` |
+| `public/shots` | Captured screens per project, with captions in `manifest.json` |
 
 ## Develop
 
 ```bash
 npm install
-npm run dev     # http://localhost:5173 (Vite does not serve /api; the GitHub graph falls back to the bundled snapshot)
-npm run build   # refreshes src/data/contributions.json first (prebuild), then type-checks and builds
+npm run dev     # http://localhost:5173, without /api
+npm run build   # refreshes contributions, type-checks, builds, prerenders 11 pages
+npm test        # calendar, city and mailer checks
 ```
-
-Use `vercel dev` to run the `/api` functions locally.
 
 | Command | What it does |
 | --- | --- |
-| `node scripts/snapshot-contributions.cjs` | Rebuilds `src/data/contributions.json` through `api/github-contributions.js` (GraphQL with `GITHUB_TOKEN`, public mirror without) |
-| `node scripts/sync-walkthroughs.cjs` | Validates `public/shots/*/manifest.json`, makes thumbnails (needs ffmpeg) and writes `src/data/walkthroughs.json` |
-| `node scripts/calendar.test.ts` | Self-check for the contribution calendar layout |
+| `node scripts/snapshot-contributions.cjs` | Rebuilds `src/data/contributions.json` (GraphQL with `GITHUB_TOKEN`, public mirror without) |
+| `node scripts/sync-walkthroughs.cjs` | Checks `public/shots/*/manifest.json`, makes web copies and thumbnails (needs ffmpeg), writes `walkthroughs.json` |
+
+### Changing the counter
+
+Needs Blender 5 and Python with NumPy, OpenCV and Pillow 11.3 or newer. The order matters: `mesh` saves the geometry that every bake then opens.
+
+```bash
+blender -b --factory-startup -P scene/counter.py -- mesh public/counter
+blender -b --factory-startup -P scene/counter.py -- bake 0,1,2,3,4,5,6,7,8,9 night bakes 2048 96   # then day, then off at 1024
+blender -b --factory-startup -P scene/counter.py -- env bakes
+python scene/textures.py bakes
+```
 
 ## Environment variables (Vercel)
 
 | Name | Used by |
 | --- | --- |
-| `GITHUB_TOKEN` | `/api/github-contributions` (GraphQL; includes private contribution counts) |
-| `HCAPTCHA_SECRET` | `/api/send-email` captcha check |
+| `GITHUB_TOKEN` | `/api/github-contributions`, to include private contribution counts |
+| `HCAPTCHA_SECRET` | `/api/send-email` |
 | `MAILEROO_FROM_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | `/api/send-email` |
-| `PORTFOLIO_LINKEDIN_URL` (optional) | email templates |
-
-## API
-
-- `GET /api/github-contributions?year=2025` returns `{ username, years, year, total, days: [[date, count, level], …] }`. Omit `year` for the last 12 months.
-- `POST /api/send-email` with `{ name, email, message, captchaToken }`
+| `PORTFOLIO_LINKEDIN_URL` (optional) | Adds LinkedIn to the emails |

@@ -2,69 +2,103 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Midnight cobalt: navy ground, one cobalt primary, sky for highlights and data. Porcelain is the light alternative. */
+/* Evening is the default; .light is the same counter in the morning. Colours are taken from the rendered scene. */
 :root {
-  --paper: 10 17 36;      /* #0A1124 navy ground */
-  --raised: 17 26 51;     /* #111A33 surfaces */
-  --ink: 230 238 255;     /* #E6EEFF ice text */
-  --muted: 138 151 184;   /* #8A97B8 */
-  --rule: 34 48 90;       /* #22305A hairlines */
-  --accent: 58 99 255;    /* #3A63FF cobalt */
-  --sky: 141 182 255;     /* #8DB6FF highlight */
-  color-scheme: dark;
+  --paper: 5 15 48; --raised: 14 28 74; --ink: 234 240 255; --muted: 164 179 217; --rule: 40 60 124;
+  --accent: 58 99 255; --sky: 150 186 255; --lamp: 255 199 115; color-scheme: dark;
 }
 .light {
-  --paper: 243 246 252;
-  --raised: 255 255 255;
-  --ink: 14 26 51;
-  --muted: 90 103 133;
-  --rule: 214 222 238;
-  --accent: 31 79 224;
-  --sky: 47 98 230;
-  color-scheme: light;
+  --paper: 238 243 252; --raised: 255 255 255; --ink: 12 26 62; --muted: 74 90 130; --rule: 200 212 238;
+  --accent: 31 79 224; --sky: 28 72 208; --lamp: 166 88 6; color-scheme: light;
 }
+/* Arial, stretched to Overpass's measurements, so the page does not jump when the font arrives. */
+@font-face { font-family: 'Overpass Fallback'; src: local('Arial'); size-adjust: 100.5%; ascent-override: 88%; descent-override: 38%; line-gap-override: 0%; }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
-  body { @apply bg-paper text-ink font-sans antialiased; }
-  ::selection { background: rgb(var(--accent) / 0.35); color: rgb(var(--ink)); }
-  :focus-visible { outline: 2px solid rgb(var(--sky)); outline-offset: 3px; border-radius: 4px; }
+  /* Big screens get bigger type and spacing, so the page fills them instead of sitting in a narrow column. */
+  @media (min-width: 1600px) and (min-height: 760px) { html { font-size: clamp(100%, 0.94vw, 150%); } }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
+  body { @apply bg-paper text-ink font-sans antialiased; font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { @apply font-extrabold; letter-spacing: -0.028em; line-height: 1.04; text-wrap: balance; overflow-wrap: break-word; }
+  p { text-wrap: pretty; }
+  ::selection { background: rgb(var(--accent) / 0.4); }
+  :focus-visible { outline: 3px solid rgb(var(--lamp)); outline-offset: 3px; border-radius: 4px; }
   img { max-width: 100%; height: auto; }
 }
 
 @layer components {
-  .page { @apply mx-auto w-full max-w-page px-5 sm:px-8 lg:px-12; }
-  .section { @apply page relative py-24 lg:py-36; }
-  .chapter-title { @apply font-display font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(1.7rem,7vw,6rem)] break-words; }
-  .meta { @apply font-mono text-[0.78rem] text-muted; }
-  .link { @apply underline decoration-rule decoration-1 underline-offset-[4px] transition-colors hover:decoration-sky hover:text-sky; }
-  .btn { @apply inline-flex h-12 items-center gap-2 rounded-full px-6 text-[0.95rem] font-semibold transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98]; }
-  .btn-primary { @apply btn bg-accent text-white hover:bg-sky hover:text-paper; }
-  .btn-quiet { @apply btn border border-rule text-ink hover:border-sky hover:text-sky; }
-  .surface { @apply rounded-2xl border border-rule bg-raised/70; }
+  .page { @apply mx-auto w-full max-w-page px-5 sm:px-8; }
+  .section { @apply page py-20 lg:py-24; }
+  .title { font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.35rem); }
+  .meta { @apply font-mono text-[0.84rem] leading-relaxed text-muted; }
+  .link { @apply underline decoration-sky/50 decoration-1 underline-offset-4 transition-colors hover:text-sky hover:decoration-sky; }
+  /* Overpass sits high in its line box, so labels get a little extra room above. */
+  .btn { @apply inline-flex min-h-[2.9rem] items-center gap-2 whitespace-nowrap rounded px-5 pb-[0.55rem] pt-[0.72rem] text-[1rem] font-semibold leading-tight transition-[background-color,color,border-color] duration-150; }
+  .btn svg { @apply -mt-0.5; }
+  .btn-primary { @apply btn bg-accent text-white hover:bg-[#2348d6]; }
+  .btn-quiet { @apply btn border border-ink/35 text-ink hover:border-ink hover:bg-ink/10; }
 }
 
-/* Film grain over everything: keeps large navy fields from banding. Static, so it costs nothing per frame. */
-.grain {
-  position: fixed; inset: -50%; z-index: 60; pointer-events: none; opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* ---------- the counter behind the home page ---------- */
+/* --pan: on squarer windows the opening picture slides over so the OPEN sign stays whole. counter.ts does the same sum. */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 8/5) { :root { --pan: calc((160vh - 100vw) * 0.36); } }
+.stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #2a62c4 url(/counter/poster-night-wide.webp) calc(50% - var(--pan, 0px)) 50% / auto 100% no-repeat; }
+.light .stage { background-color: #a9c1e8; background-image: url(/counter/poster-day-wide.webp); }
+@media (max-aspect-ratio: 1/1) { .stage { background-image: url(/counter/poster-night-tall.webp); } .light .stage { background-image: url(/counter/poster-day-tall.webp); } }
+/* The poster shows the lamps off, ready to be switched on. Without the live scene, show the lit picture instead. */
+html:is(.reduce-motion, .no-scene, :not(.js)) .stage { background-image: url(/counter/still-hero-night-wide.webp); }
+html.light:is(.reduce-motion, .no-scene) .stage { background-image: url(/counter/still-hero-day-wide.webp); }
+@media (max-aspect-ratio: 1/1) { html:is(.reduce-motion, .no-scene, :not(.js)) .stage { background-image: url(/counter/still-hero-night-tall.webp); } html.light:is(.reduce-motion, .no-scene) .stage { background-image: url(/counter/still-hero-day-tall.webp); } }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; }
+.scene-on .stage canvas { opacity: 1; transition: opacity 500ms; }
+/* Shade that keeps words readable over the picture: from the left on wide screens, from below on tall ones. */
+.shade { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms; pointer-events: none; }
+.shade-hero { background: linear-gradient(100deg, rgb(3 22 74 / 0.7) 0%, rgb(3 22 74 / 0.58) 38%, transparent 62%); }
+.shade-stop { background: linear-gradient(90deg, rgb(var(--paper) / 0.93) 0%, rgb(var(--paper) / 0.86) 33%, rgb(var(--paper) / 0.3) 43%, transparent 52%); }
+.shade-city { background: linear-gradient(180deg, rgb(var(--paper) / 0.88) 0%, rgb(var(--paper) / 0.5) 26%, transparent 46%); }
+.light .shade-hero { background: linear-gradient(100deg, rgb(236 243 255 / 0.72) 0%, rgb(236 243 255 / 0.4) 36%, transparent 60%); }
+@media (max-aspect-ratio: 1/1), (max-width: 699px) {
+  .shade-hero { background: linear-gradient(180deg, rgb(3 22 74 / 0.5) 0%, rgb(3 22 74 / 0.28) 40%, transparent 58%); }
+  .light .shade-hero { background: linear-gradient(180deg, rgb(236 243 255 / 0.6) 0%, rgb(236 243 255 / 0.3) 42%, transparent 60%); }
+  .shade-stop { background: linear-gradient(0deg, rgb(var(--paper)) 0%, rgb(var(--paper) / 0.95) 36%, rgb(var(--paper) / 0.6) 47%, transparent 58%); }
 }
-.light .grain { opacity: 0.05; mix-blend-mode: multiply; }
+/* On short phones the words reach higher, so the shade does too. */
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) { .shade-stop { background: linear-gradient(0deg, rgb(var(--paper)) 0%, rgb(var(--paper) / 0.95) 50%, rgb(var(--paper) / 0.7) 62%, transparent 76%); } }
+[data-at='hero'] .shade-hero, [data-at='closing'] .shade-hero, [data-at='stop'] .shade-stop, [data-at='city'] .shade-city { opacity: 1; }
 
-/* Split-text reveal: words/chars start masked below their line; GSAP lifts them. Visible by default if JS fails. */
-.split-line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.06em; }
+/* Both lights are in the page; only the one in use is shown (and fetched). */
+.light .only-night, html:not(.light) .only-day { display: none; }
+.site-header::before, .strip::before { content: ''; position: absolute; inset: 0 0 -2.6rem; z-index: -1; pointer-events: none; background: linear-gradient(rgb(var(--paper) / 0.86), rgb(var(--paper) / 0.6) 50%, transparent); transition: opacity 200ms; }
+.strip::before { inset: -2.4rem 0 0; background: linear-gradient(transparent, rgb(var(--paper) / 0.72) 40%, rgb(var(--paper) / 0.94)); }
+.site-header.is-solid::before, [data-solid-top] .site-header::before { opacity: 0; }
+[data-at='hero'] .site-header::before, [data-at='closing'] .site-header::before { opacity: 0.45; }
+.site-header { transition: background-color 200ms, box-shadow 200ms; }
+.site-header.is-solid, [data-solid-top] .site-header { background: rgb(var(--paper) / 0.94); box-shadow: 0 1px 0 rgb(var(--rule)); }
 
-/* Rolling letters (hover/focus/active): each glyph is a 1em window over two stacked copies. */
-.roll { display: inline-block; white-space: nowrap; }
-.roll-char { display: inline-block; overflow: hidden; height: 1em; line-height: 1; vertical-align: top; }
-.roll-inner { display: flex; flex-direction: column; transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1); }
-.roll-inner > span { height: 1em; }
-button:hover .roll-inner, button:focus-visible .roll-inner, a:hover .roll-inner, [data-active='true'] .roll-inner { transform: translateY(-50%); }
+/* No room beside the two buttons here; the project page links the code too. */
+@media (min-aspect-ratio: 1/1) and (max-width: 1279px) { #work .code-link { display: none; } }
 
-/* Contact marquee: an endless tilted band. Paused for reduced motion. */
-@keyframes marquee { to { transform: translateX(-33.333%); } }
-.marquee-track { animation: marquee 36s linear infinite; }
-.reduce-motion .marquee-track { animation: none; }
+/* Extra footing for words that reach past the shade. */
+.hero .btn-quiet { background: rgb(var(--paper) / 0.5); }
+.hero .btn-quiet:hover { background: rgb(var(--paper) / 0.75); }
+#work article .meta { color: rgb(var(--ink) / 0.85); }
+.light #work article .meta { color: rgb(var(--ink)); }
+/* Words at the foot of the picture: over dark floor or cobalt boards they are white, over the pale morning floor they are ink. */
+.on-floor, .on-floor .meta { color: #fff; text-shadow: 0 1px 10px rgb(0 12 48 / 0.8); }
+.foot-shade { background: linear-gradient(transparent, rgb(3 22 74 / 0.78) 42%); padding-top: 3rem; }
+.foot-shade .meta { color: #fff; }
+.foot-shade footer { border-color: rgb(255 255 255 / 0.35); }
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) { .light .on-floor, .light .on-floor .meta { color: rgb(var(--ink)); text-shadow: none; } }
+
+/* Still pictures of each stop: what you see without WebGL, with motion off, or before the scene has loaded. */
+.scene-on .still, .scene-soon:not(.no-scene) .still { display: none; }
+[data-closing] .still img { object-position: calc(50% - var(--pan, 0px)) 50%; }
+html:not(.scene-on) .stage { position: absolute; height: 100svh; }
+html:not(.scene-on) .shade-hero { opacity: 1; }
+
+/* The page floats over the scene; only words and controls catch the pointer. */
+.floats { pointer-events: none; }
+.floats .solid, .floats [data-panel] { pointer-events: auto; }
 
 /* GitHub contribution graph: a faithful replica of github.com's profile calendar (Primer tokens), so its own font and colors. */
 .gh {
@@ -77,6 +111,8 @@ button:hover .roll-inner, button:focus-visible .roll-inner, a:hover .roll-inner,
   --gh-fg: #1f2328; --gh-muted: #59636e; --gh-border: #d1d9e0; --gh-accent: #0969da; --gh-hover: #818b981a;
   --gh-l0: #eff2f5; --gh-l1: #aceebb; --gh-l2: #4ac26b; --gh-l3: #2da44e; --gh-l4: #116329; --gh-outline: rgb(1 4 9 / 0.05);
 }
+/* Same proportions as github.com, a little larger where the rest of the page is. */
+@media (min-width: 1600px) and (min-height: 760px) { .gh-table td { min-width: 0.625rem; } .gh .gh-cell { width: 0.625rem; height: 0.625rem; } .gh .gh-table, .gh .gh-month, .gh .gh-day, .gh .gh-footer, .gh .gh-year { font-size: 0.75rem; } .gh .gh-title { font-size: 1rem; } }
 .gh-title { font-size: 16px; font-weight: 400; line-height: 1.5; margin-bottom: 8px; }
 .gh-box { border: 1px solid var(--gh-border); border-radius: 6px; background: #0d1117; }
 .light .gh-box { background: #ffffff; }
@@ -106,19 +142,26 @@ td.gh-cell:focus-visible { outline: 2px solid var(--gh-fg); outline-offset: 0; }
 .gh-tip::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #3d444d; }
 .light .gh-tip::after { border-top-color: #25292e; }
 
-/* Certificate / walkthrough viewer: native <dialog> with an enter transition (transitions.dev modal pattern). */
-dialog.viewer { opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 220ms cubic-bezier(.2,.8,.2,1), transform 220ms cubic-bezier(.2,.8,.2,1), overlay 220ms allow-discrete, display 220ms allow-discrete; }
+/* Screens and certificates open in a native <dialog>. */
+dialog.viewer { opacity: 0; transform: translateY(10px); transition: opacity 200ms ease-out, transform 200ms ease-out, overlay 200ms allow-discrete, display 200ms allow-discrete; }
 dialog.viewer[open] { opacity: 1; transform: none; }
-@starting-style { dialog.viewer[open] { opacity: 0; transform: translateY(10px) scale(0.98); } }
-dialog.viewer::backdrop { background: rgb(4 8 20 / 0); backdrop-filter: blur(0); transition: background 220ms, backdrop-filter 220ms, overlay 220ms allow-discrete, display 220ms allow-discrete; }
-dialog.viewer[open]::backdrop { background: rgb(4 8 20 / 0.7); backdrop-filter: blur(6px); }
-@starting-style { dialog.viewer[open]::backdrop { background: rgb(4 8 20 / 0); backdrop-filter: blur(0); } }
+@starting-style { dialog.viewer[open] { opacity: 0; transform: translateY(10px); } }
+/* Zoomed far in, the screens dialog scrolls instead of squeezing the picture to nothing. */
+@media (max-height: 30rem) { dialog.screens[open] { overflow: auto; } .screens > div { height: auto; min-height: 100%; } .screens > div > div:nth-child(2) { flex: none; height: 70vh; } }
+dialog.viewer::backdrop { background: rgb(2 7 26 / 0.78); }
 
-/* Walkthrough: crossfade the new screen in so a step change reads as a change of screen, not a jump. */
-.wt-fade { animation: wt-fade 240ms cubic-bezier(.2,.8,.2,1); }
-@keyframes wt-fade { from { opacity: 0; transform: scale(1.01); } }
+/* The contact receipt feeds out of its slot when it scrolls into view. */
+.receipt { --edge: 9px; background: #fbfaf5; color: #16171b; color-scheme: light; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--edge)) 51% repeat-x, linear-gradient(#000 0 0) top / 100% 51% no-repeat; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--edge)) 51% repeat-x, linear-gradient(#000 0 0) top / 100% 51% no-repeat; }
+.receipt :focus-visible { outline-color: #1f4fe0; }
+.receipt-slot { overflow: hidden; }
+.js:not(.reduce-motion) .receipt-slot:not([data-printed]):not(:focus-within) .receipt { transform: translateY(-101%); }
+.receipt-slot[data-printed] .receipt { transform: none; transition: transform 1500ms steps(26); }
 
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
 
-/* Visitor switched motion off (nav toggle or ?motion=off): stop every CSS transition and animation too. */
+/* The visitor switched motion off. */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+.reduce-motion::view-transition-group(*) { animation-duration: 0ms !important; }
+
+@media print { .stage, header, .still, form { display: none !important; } }

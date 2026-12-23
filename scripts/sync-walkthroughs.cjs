@@ -1,4 +1,4 @@
-// Reads public/shots/<project>/manifest.json, makes 320px thumbnails (ffmpeg) and writes src/data/walkthroughs.json.
+// Reads public/shots/<project>/manifest.json, makes web copies and 320px thumbnails (ffmpeg) and writes src/data/walkthroughs.json.
 // Run after adding or changing captures: node scripts/sync-walkthroughs.cjs
 const fs = require('fs')
 const path = require('path')
@@ -15,6 +15,9 @@ for (const slug of fs.readdirSync(shots)) {
     const src = path.join(shots, slug, s.file)
     if (!fs.existsSync(src)) throw new Error(`${slug}: missing ${s.file}`)
     if (!s.title || !s.caption || !s.w || !s.h) throw new Error(`${slug}/${s.file}: needs title, caption, w, h`)
+    const web = src.replace(/\.\w+$/, '.webp') // what the pages load; the .jpg stays as the source
+    if (!fs.existsSync(web) || fs.statSync(web).mtimeMs < fs.statSync(src).mtimeMs)
+      execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-c:v', 'libwebp', '-quality', '82', web])
     const thumb = path.join(shots, slug, 'thumbs', s.file.replace(/\.\w+$/, '.jpg'))
     if (!fs.existsSync(thumb) || fs.statSync(thumb).mtimeMs < fs.statSync(src).mtimeMs)
       execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-vf', 'scale=320:-2', '-q:v', '5', thumb])

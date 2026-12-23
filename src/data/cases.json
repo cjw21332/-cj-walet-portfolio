@@ -1,0 +1,1396 @@
+{
+  "physiquequest": {
+    "does": [
+      {
+        "text": "Log workout sets against a session, with each save checked against the session's revision number.",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/frontend/sections/Coach/RoutineSession.tsx#L137"
+      },
+      {
+        "text": "Resume the latest workout session if it is still active.",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/backend/src/workouts/workouts.service.ts#L205"
+      },
+      {
+        "text": "Upload a food photo to get detected items with estimated weights and USDA-based macros (needs provider keys).",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/frontend/sections/Scan/ScanSection.tsx#L95"
+      },
+      {
+        "text": "Search foods by name and add them to the meal diary by grams or servings.",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/frontend/sections/Scan/AddFood.tsx#L69"
+      },
+      {
+        "text": "See strength rankings for a lift, by heaviest estimated max or relative to bodyweight.",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/backend/src/leaderboard/strength.service.ts#L17"
+      },
+      {
+        "text": "Ask an in-app assistant questions, and opt in before it reads saved fitness records.",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/frontend/components/CoachChat.tsx#L105"
+      },
+      {
+        "text": "Try experimental camera rep counting in the browser, only for exercises an administrator has set up.",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/frontend/sections/Coach/GenericTrackingSession.tsx#L15"
+      },
+      {
+        "text": "During a live camera session in the Expo app, inactivity is watched with the phone's accelerometer.",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/mobile/inactivity/nativeMonitor.ts#L78"
+      },
+      {
+        "text": "Sign in with email and password, with a 15 minute pause after five failed attempts.",
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/backend/src/auth/auth.service.ts#L101"
+      }
+    ],
+    "parts": [
+      {
+        "id": "web",
+        "name": "Web client",
+        "tech": "Next.js, React",
+        "job": "Screens for Home, Coach, Scan, Quests and Me; calls the API"
+      },
+      {
+        "id": "mobile",
+        "name": "Mobile shell",
+        "tech": "Expo, React Native WebView",
+        "job": "Loads the web app and adds device features such as inactivity monitoring"
+      },
+      {
+        "id": "api",
+        "name": "API",
+        "tech": "NestJS",
+        "job": "Authentication, workouts, nutrition, leaderboards, safety alerts and chat"
+      },
+      {
+        "id": "db",
+        "name": "Database",
+        "tech": "MongoDB, Mongoose",
+        "job": "Stores accounts, sessions, workouts, nutrition and profiles"
+      },
+      {
+        "id": "llm",
+        "name": "Local chat model",
+        "tech": "Ollama, Qwen3.5 4B",
+        "job": "Classifies questions and writes some assistant replies"
+      },
+      {
+        "id": "food",
+        "name": "Food analysis",
+        "tech": "Gemini API, USDA lookup",
+        "job": "Detects foods in a photo, then looks up nutrients per item"
+      },
+      {
+        "id": "pose",
+        "name": "Pose worker",
+        "tech": "MediaPipe in a Web Worker",
+        "job": "Finds body landmarks in camera frames on the device"
+      }
+    ],
+    "links": [
+      {
+        "from": "mobile",
+        "to": "web",
+        "says": "loads pages in a WebView"
+      },
+      {
+        "from": "web",
+        "to": "api",
+        "says": "authenticated HTTP requests"
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "says": "reads and writes records"
+      },
+      {
+        "from": "api",
+        "to": "llm",
+        "says": "questions and permitted records"
+      },
+      {
+        "from": "api",
+        "to": "food",
+        "says": "meal photo and food names"
+      },
+      {
+        "from": "web",
+        "to": "pose",
+        "says": "camera frames, returns landmarks"
+      }
+    ],
+    "decisions": [
+      {
+        "title": "Reused refresh tokens revoke the whole session",
+        "problem": "A copied refresh token could be used by someone else after the real client has already rotated it.",
+        "choice": "Rotation is one conditional update that swaps the stored SHA-256 hash and records the old one. If the update matches nothing and the presented hash was already used, the session is revoked and the event is logged.",
+        "file": "backend/src/auth/session.service.ts",
+        "from": 56,
+        "to": 70,
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/backend/src/auth/session.service.ts#L56-L70",
+        "code": "const digest = hash(token);\nconst next = `${id}.${randomBytes(32).toString('hex')}`;\nconst rotated = await this.sessions.findOneAndUpdate(\n  { _id: id, tokenHash: digest, revokedAt: null, expiresAt: { $gt: new Date() } },\n  { $set: { tokenHash: hash(next), lastUsedAt: new Date() }, $push: { usedHashes: digest } },\n  { returnDocument: 'before' },\n);\nif (!rotated) {\n  const latest = await this.sessions.findById(id);\n  if (latest?.usedHashes.includes(digest)) {\n    await this.revoke(id, String(session.userId));\n    this.logger.warn({ event: 'refresh_token_reuse' });\n  }\n  throw invalid();\n}"
+      },
+      {
+        "title": "A retried workout start creates only one record",
+        "problem": "A client that retries after a lost response, or sends twice at once, could store the same session twice.",
+        "choice": "The client's request key is upserted with $setOnInsert under a unique per-user index. A hash of the key-sorted payload is stored, so reusing a key with different data returns a conflict.",
+        "file": "backend/src/workouts/workouts.service.ts",
+        "from": 76,
+        "to": 90,
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/backend/src/workouts/workouts.service.ts#L76-L90",
+        "code": "try {\n  record = await this.model.findOneAndUpdate(\n    filter,\n    { $setOnInsert: { ...payload, ...filter, requestHash } },\n    { upsert: true, returnDocument: 'after', runValidators: true },\n  );\n} catch (error) {\n  if ((error as { code?: number }).code !== 11000) throw error;\n  record = await this.model.findOne(filter).exec();\n}\nif (!record || record.requestHash !== requestHash)\n  throw new ConflictException(\n    'This save key was already used for different data.',\n  );\nreturn record;"
+      },
+      {
+        "title": "Chat text only goes to a private model host",
+        "problem": "The assistant uses a self-hosted model, and a hostname that resolves to a public address could send user questions and records outside the private network.",
+        "choice": "For hostnames, every resolved address must be private, and the validated address is pinned into the socket lookup so a later DNS change cannot redirect the request. Literal IP addresses are fetched with redirects disabled.",
+        "file": "backend/src/chat/local-chat.provider.ts",
+        "from": 47,
+        "to": 58,
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/backend/src/chat/local-chat.provider.ts#L47-L58",
+        "code": "if (isIP(settings.hostname)) return fetch(url.toString(), {\n  method, headers: serialized === undefined ? undefined : { 'Content-Type': 'application/json' },\n  body: serialized, redirect: 'error', signal,\n});\nconst addresses = await lookup(settings.hostname, { all: true, verbatim: true });\nif (!addresses.length || addresses.some(item => !isPrivateChatAddress(item.address))) throw new Error('Inference DNS must resolve privately');\nconst chosen = addresses[0];\nreturn new Promise<Response>((resolve, reject) => {\n  const request = (url.protocol === 'https:' ? httpsRequest : httpRequest)(url, {\n    method, signal, family: chosen.family, agent: false,\n    headers: serialized === undefined ? undefined : { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(serialized) },\n    lookup: (_hostname, _options, callback) => callback(null, chosen.address, chosen.family),"
+      },
+      {
+        "title": "Unmatched foods stay unknown instead of zero",
+        "problem": "A detected food with no nutrition match would understate the meal if it counted as zero calories.",
+        "choice": "The item is kept with null macros and listed as unmatched. Each meal total becomes null when any item lacks that value.",
+        "file": "backend/src/foodscan/foodscan.service.ts",
+        "from": 124,
+        "to": 136,
+        "href": "https://github.com/cjw21332/PhysiqueQuest/blob/cc737d6dd8e1a3569bbe96eea5460bc29158da2a/backend/src/foodscan/foodscan.service.ts#L124-L136",
+        "code": "detected.forEach((d, i) => {\n  const nut: NutrientResult | undefined = results[i];\n  if (!nut) {\n    unmatched.push(d.food_name);\n    items.push({\n      food_name: d.food_name,\n      est_weight_g: d.est_weight_g,\n      confidence: d.confidence,\n      found: false,\n      kcal: null, protein_g: null, carbs_g: null, fat_g: null,\n    });\n    return;\n  }"
+      }
+    ],
+    "limits": [
+      "Camera readiness checks for full body, lighting and framing are all marked uncalibrated on web and native.",
+      "Camera rep counting is labelled experimental and unvalidated, cannot assess form, and does not save its results.",
+      "The exercise classifier I trained scores 0.39 macro-F1 on its test set, which is too low to use, so it is not in the app.",
+      "The CI workflow checks only the backend, and its npm test run does not include the *.e2e-spec.ts database tests.",
+      "Strength rankings are computed per request by reading every completed workout and ranking in application memory."
+    ],
+    "numbers": [
+      {
+        "label": "API routes",
+        "value": "Over 150"
+      },
+      {
+        "label": "Backend test files",
+        "value": "183, of which 28 are e2e"
+      },
+      {
+        "label": "Frontend unit test files",
+        "value": "76"
+      },
+      {
+        "label": "Browser test files",
+        "value": "43"
+      },
+      {
+        "label": "Mobile and shared test files",
+        "value": "40"
+      }
+    ],
+    "tests": "Vitest covers the backend (sessions, password recovery, workouts, food scan, chat, privacy) and the shared rep counter. The frontend, the mobile code and the main screen flows have their own tests. CI checks the backend only."
+  },
+  "tristone": {
+    "does": [
+      {
+        "text": "Add projects with client, dates, site and budget, then search them and filter by status.",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/pages/portfolio/ProjectList.tsx#L27"
+      },
+      {
+        "text": "Attach photos to a daily progress entry; images are downscaled in the browser before they are stored.",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/components/portfolio/EntryFormModal.tsx#L42"
+      },
+      {
+        "text": "Keep project files in nested folders, with upload, rename, download and delete (1 MB per file).",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/components/portfolio/FilesPanel.tsx#L54"
+      },
+      {
+        "text": "Record material used on a project or a delivery, which changes the stock quantity and adds a history entry.",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/components/inventory/StockDialog.tsx#L34"
+      },
+      {
+        "text": "Enter days worked, close a pay period and keep it in payroll history.",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/pages/Payroll.tsx#L33"
+      },
+      {
+        "text": "Print payslips for a closed pay period, or save them as PDF through the browser print dialog.",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/pages/PayrollRunDetail.tsx#L24"
+      },
+      {
+        "text": "Compare budget with spending per project and export that table as CSV.",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/pages/Reports.tsx#L53"
+      },
+      {
+        "text": "Download a JSON backup of the app data, restore it, or reset to demo data.",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/pages/Settings.tsx#L128"
+      },
+      {
+        "text": "Website visitors send a project inquiry; if sending fails, the form offers a prefilled email instead.",
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/website/src/components/Contact.jsx#L168"
+      }
+    ],
+    "parts": [
+      {
+        "id": "admin",
+        "name": "Admin app",
+        "tech": "React, TypeScript, Vite",
+        "job": "Projects, costs, employees, payroll, inventory and reports behind a login screen"
+      },
+      {
+        "id": "store",
+        "name": "Data store",
+        "tech": "localStorage",
+        "job": "Holds all admin data in the browser and notifies React when a collection changes"
+      },
+      {
+        "id": "auth",
+        "name": "Login gate",
+        "tech": "Web Crypto, sessionStorage",
+        "job": "Single admin account checked in the browser; gates the UI only"
+      },
+      {
+        "id": "site",
+        "name": "Company website",
+        "tech": "React, Vite",
+        "job": "Shows work and services and collects project inquiries"
+      },
+      {
+        "id": "api",
+        "name": "Inquiry API",
+        "tech": "Flask",
+        "job": "Validates and saves inquiries; read and delete routes need an admin token"
+      },
+      {
+        "id": "db",
+        "name": "Inquiry database",
+        "tech": "MongoDB",
+        "job": "Stores the contacts collection"
+      }
+    ],
+    "links": [
+      {
+        "from": "admin",
+        "to": "store",
+        "says": "reads and writes collections"
+      },
+      {
+        "from": "admin",
+        "to": "auth",
+        "says": "login and session checks"
+      },
+      {
+        "from": "site",
+        "to": "api",
+        "says": "POST inquiry as JSON"
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "says": "inserts and queries contacts"
+      }
+    ],
+    "decisions": [
+      {
+        "title": "Save to storage before updating the screen",
+        "problem": "Browser storage has a small quota, and a failed write could leave the screen showing data that was never saved.",
+        "choice": "The write to localStorage happens first. The in-memory cache and listeners are updated only if it succeeds, and a quota failure is turned into a StorageFullError the caller can show.",
+        "file": "src/lib/store.ts",
+        "from": 31,
+        "to": 41,
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/lib/store.ts#L31-L41",
+        "code": "/** Persist first, then publish; throws StorageFullError so callers never lose data silently. */\nfunction save<T>(key: string, next: T[]) {\n  try {\n    localStorage.setItem(PREFIX + key, JSON.stringify(next));\n  } catch (e) {\n    if (e instanceof DOMException && (e.name === 'QuotaExceededError' || e.code === 22)) throw new StorageFullError();\n    throw e;\n  }\n  cache.set(key, next);\n  listeners.forEach((l) => l());\n}"
+      },
+      {
+        "title": "Restoring a backup tries to roll back on failure",
+        "problem": "A restore writes several keys one by one, and localStorage has no transactions. Running out of space halfway would mix old and new data.",
+        "choice": "The current value of every key is copied first. If a write throws, the code tries to put each key back before passing the error on. Those rollback writes are not guarded themselves, so a nearly full store could still end up mixed.",
+        "file": "src/lib/store.ts",
+        "from": 78,
+        "to": 93,
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/lib/store.ts#L78-L93",
+        "code": "const before = Object.fromEntries(keys.map((k) => [k, localStorage.getItem(PREFIX + k)]));\ntry {\n  for (const k of keys) {\n    if (!data) localStorage.removeItem(PREFIX + k);\n    else if (data[k]) localStorage.setItem(PREFIX + k, JSON.stringify(data[k]));\n  }\n} catch (e) {\n  for (const k of keys) {\n    if (before[k] === null) localStorage.removeItem(PREFIX + k);\n    else localStorage.setItem(PREFIX + k, before[k] as string);\n  }\n  throw e instanceof DOMException && e.name === 'QuotaExceededError' ? new StorageFullError() : e;\n} finally {\n  keys.forEach((k) => cache.delete(k));\n  listeners.forEach((l) => l());\n}"
+      },
+      {
+        "title": "A closed pay run keeps its own copy of the figures",
+        "problem": "Employee rates and days change after a period ends, which would alter old payslips if they were calculated from the live records.",
+        "choice": "Closing a period copies each active employee's name, position, rate, days and gross pay into the run, then resets their days to zero. Payslips are drawn from that copy.",
+        "file": "src/pages/Payroll.tsx",
+        "from": 36,
+        "to": 43,
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/pages/Payroll.tsx#L36-L43",
+        "code": "const run = add({\n  periodStart: settings.payPeriodStart,\n  periodEnd: end,\n  closedOn: end,\n  lines: active.map((e) => ({ employeeId: e.id, name: e.name, position: e.position, dailyRate: e.dailyRate, daysWorked: e.daysWorked, gross: e.dailyRate * e.daysWorked })),\n  total,\n});\nactive.forEach((e) => update(e.id, { daysWorked: 0 }));"
+      },
+      {
+        "title": "Dates are parsed as local calendar days",
+        "problem": "new Date('YYYY-MM-DD') is read as UTC and can move a date back a day west of Greenwich.",
+        "choice": "A helper splits the string and builds a local date, and returns null for impossible values such as 30 February. A small test script covers these cases.",
+        "file": "src/lib/dates.ts",
+        "from": 1,
+        "to": 9,
+        "href": "https://github.com/cjw21332/Tristone/blob/eb0a8ce087e3efec07a7f82e97acc65720223317/src/lib/dates.ts#L1-L9",
+        "code": "// Dates are stored as local 'YYYY-MM-DD' strings. `new Date('YYYY-MM-DD')` parses as UTC\n// and shifts the day west of Greenwich, so always go through these helpers.\n\nexport function parseISODate(iso: string): Date | null {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(iso);\n  if (!m) return null;\n  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));\n  return d.getMonth() === Number(m[2]) - 1 ? d : null;\n}"
+      }
+    ],
+    "limits": [
+      "All admin data lives in one browser's localStorage. There is no shared database or sync between users or devices.",
+      "The admin login is checked in the browser and is not real security. The one-time code is shown on screen because there is no mail server.",
+      "Payroll is gross pay only, with no deductions, taxes or government contributions.",
+      "Stock changes and period closing are several separate writes with no rollback, so a failure partway can leave records out of step.",
+      "The website's email, phone and address are placeholders, and the admin app has no screen for the inquiries the website saves."
+    ],
+    "numbers": [
+      {
+        "label": "Admin app page routes",
+        "value": "16"
+      },
+      {
+        "label": "Inquiry API routes",
+        "value": "6"
+      },
+      {
+        "label": "Stored data collections",
+        "value": "9"
+      },
+      {
+        "label": "Automated test files",
+        "value": "1"
+      }
+    ],
+    "tests": "One script, src/lib/dates.test.ts, makes 7 checks on date parsing, day differences and formatting. The screens, storage, login, payroll, stock and Flask API have no tests yet, and there is no CI."
+  },
+  "upc": {
+    "does": [
+      {
+        "text": "Fill in a church information form with contact details, department, interests and a prayer request.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/components/ContactForm.tsx#L149"
+      },
+      {
+        "text": "Scroll to the end of the terms and data privacy notice before the accept box can be ticked.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/components/TermsModal.tsx#L22"
+      },
+      {
+        "text": "Admins sign in with a password that the server checks against a stored hash.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/backend/security.py#L59"
+      },
+      {
+        "text": "Admins search records and filter by attendee status, department, date range and requested information.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/utils/attendeeSnapshot.ts#L71"
+      },
+      {
+        "text": "Admins sort records by submission date or by surname in either direction.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/utils/attendeeSnapshot.ts#L87"
+      },
+      {
+        "text": "Admins see counts of all records, first-time guests, regular attenders and prayer requests.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/components/AdminDashboard.tsx#L87"
+      },
+      {
+        "text": "Admins edit an existing record.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/components/EditFormModal.tsx#L264"
+      },
+      {
+        "text": "Admins select several records and delete them after ticking a confirmation; records are marked deleted.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/components/DeleteModal.tsx#L78"
+      },
+      {
+        "text": "Admins export the filtered records to an Excel table or a PDF, ordered by surname.",
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/utils/exportSubmissions.ts#L43"
+      }
+    ],
+    "parts": [
+      {
+        "id": "form",
+        "name": "Public form",
+        "tech": "React, TypeScript",
+        "job": "Validates a visitor's details and shows the terms before sending"
+      },
+      {
+        "id": "admin",
+        "name": "Admin dashboard",
+        "tech": "React",
+        "job": "Loads all records, then searches, filters, sorts and counts them in the browser"
+      },
+      {
+        "id": "client",
+        "name": "API client",
+        "tech": "fetch",
+        "job": "Keeps the token in memory, sends requests and signals an expired session"
+      },
+      {
+        "id": "export",
+        "name": "Export",
+        "tech": "ExcelJS, jsPDF",
+        "job": "Builds Excel and PDF files in the browser"
+      },
+      {
+        "id": "api",
+        "name": "API",
+        "tech": "Flask",
+        "job": "Saves, lists, updates and soft-deletes submissions"
+      },
+      {
+        "id": "security",
+        "name": "Security layer",
+        "tech": "itsdangerous, Flask-Limiter",
+        "job": "Login, token checks, input checks, rate limits and response caching"
+      },
+      {
+        "id": "db",
+        "name": "Database",
+        "tech": "MongoDB",
+        "job": "Stores submissions, and shared limits and cache when configured"
+      }
+    ],
+    "links": [
+      {
+        "from": "form",
+        "to": "client",
+        "says": "submitted form fields"
+      },
+      {
+        "from": "admin",
+        "to": "client",
+        "says": "login, list, edit, delete"
+      },
+      {
+        "from": "admin",
+        "to": "export",
+        "says": "filtered records"
+      },
+      {
+        "from": "client",
+        "to": "api",
+        "says": "JSON over HTTP, bearer token for admin"
+      },
+      {
+        "from": "security",
+        "to": "api",
+        "says": "checks each request first"
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "says": "reads and writes submissions"
+      }
+    ],
+    "decisions": [
+      {
+        "title": "API routes are protected by default",
+        "problem": "Adding a login check to each route separately makes it easy to leave a new route open.",
+        "choice": "One before_request hook requires a signed one-hour token on every /api/ path except form submission and login. The token includes a digest of the password hash, so changing the password rejects older tokens.",
+        "file": "backend/security.py",
+        "from": 71,
+        "to": 83,
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/backend/security.py#L71-L83",
+        "code": "@app.before_request\ndef protect_requests():\n    if request.method == 'OPTIONS':\n        return None\n    # Deny by default for every API route except public submission and login.\n    if request.path.startswith('/api/') and request.endpoint not in ('submit_form', 'login'):\n        try:\n            scheme, token = request.headers.get('Authorization', '').split(' ', 1)\n            identity = signer.loads(token, max_age=3600)\n            if scheme != 'Bearer' or identity != {'role': 'admin', 'credential': credential_version}:\n                raise ValueError('Invalid identity')\n        except (ValueError, BadSignature):\n            return jsonify(status='error', message='Please sign in to access the dashboard'), 401"
+      },
+      {
+        "title": "Cached reads are dropped by changing one value",
+        "problem": "Cached list and stats responses go stale after a write, and there can be many cache keys for different queries.",
+        "choice": "Each cache key hashes a shared generation value with the request path and query. A successful write stores a new generation, so old entries are no longer looked up and expire after 15 seconds.",
+        "file": "backend/security.py",
+        "from": 139,
+        "to": 147,
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/backend/security.py#L139-L147",
+        "code": "try:\n    generation = cache.get('generation')\n    if generation is None:\n        cache.add('generation', secrets.token_hex(16), timeout=0)\n        generation = cache.get('generation')\n    key = hashlib.sha256((str(generation) + request.full_path).encode()).hexdigest()\n    data = cache.get(key)\n    if data is not None:\n        return jsonify(data)"
+      },
+      {
+        "title": "An incomplete copy of the records is rejected",
+        "problem": "The dashboard loads records page by page, and records can be added or removed between pages.",
+        "choice": "The load fails if the total changes partway, or if the number of rows or of unique IDs does not match the total. The user is asked to refresh.",
+        "file": "src/utils/attendeeSnapshot.ts",
+        "from": 46,
+        "to": 57,
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/src/utils/attendeeSnapshot.ts#L46-L57",
+        "code": "for (let page = 1; page <= pages; page++) {\n  const response = await fetchPage(page);\n  if (response.status !== 'success' || !Array.isArray(response.data) || !response.pagination)\n    throw new Error(response.message || 'Unable to load all records. Please refresh.');\n  if (total !== -1 && total !== response.pagination.total)\n    throw new Error('Records changed during loading. Please refresh.');\n  total = response.pagination.total;\n  pages = Math.max(1, response.pagination.pages);\n  records.push(...response.data);\n}\nif (records.length !== total || new Set(records.map(row => row.id)).size !== total)\n  throw new Error('Incomplete record copy. Please refresh.');"
+      },
+      {
+        "title": "Rate limits shared through MongoDB without Redis",
+        "problem": "The server is configured to run two worker processes, and counters held in memory would be separate in each one.",
+        "choice": "Redis is used for limit counters if REDIS_URL is set. In production without it, the existing MongoDB stores them in their own collections; memory is used otherwise.",
+        "file": "backend/security.py",
+        "from": 35,
+        "to": 43,
+        "href": "https://github.com/cjw21332/upcdeparochurch/blob/7b4864867bf26bcfdfa42450f06fceb1a8a0181c/backend/security.py#L35-L43",
+        "code": "app.config.update(MAX_CONTENT_LENGTH=32 * 1024,\n                  RATELIMIT_STORAGE_URI=redis_url or (mongo_uri if mongo_shared else 'memory://'),\n                  RATELIMIT_STORAGE_OPTIONS=({'socket_connect_timeout': 2, 'socket_timeout': 2} if redis_url else {\n                      'database_name': os.getenv('DATABASE_NAME', 'upc_deparo_church'),\n                      'counter_collection_name': 'api_rate_limits', 'window_collection_name': 'api_rate_windows',\n                      'tls': True, 'tlsCAFile': certifi.where(),\n                      'connectTimeoutMS': 5000, 'serverSelectionTimeoutMS': 5000,\n                      'socketTimeoutMS': 5000, 'waitQueueTimeoutMS': 3000, 'maxPoolSize': 10,\n                  } if mongo_shared else {}),"
+      }
+    ],
+    "limits": [
+      "There is one shared admin password, with no individual accounts, roles or record of who changed what.",
+      "Terms acceptance is enforced only in the browser. The saved record has no consent field.",
+      "The dashboard keeps a copy of every active record in the browser, including personal details and prayer requests. Signing out clears it, but closing the browser without signing out does not.",
+      "Older backend modules (routes.py, models.py, database.py) remain in the repo but are not used by the running app.",
+      "Production deployment, live Redis and load tests have not been run. The database tests use mocks."
+    ],
+    "numbers": [
+      {
+        "label": "HTTP endpoints",
+        "value": "9"
+      },
+      {
+        "label": "Python test cases",
+        "value": "21"
+      },
+      {
+        "label": "JavaScript test cases",
+        "value": "10"
+      },
+      {
+        "label": "Test files",
+        "value": "6"
+      }
+    ],
+    "tests": "Python tests cover token checks, login and form throttling, input rejection, security headers, cache behaviour, sorting and filters, with the database mocked. Node tests cover the API session, snapshot filtering, and Excel and PDF export. There are no component or end-to-end tests yet, and no CI."
+  },
+  "choosedae": {
+    "does": [
+      {
+        "text": "Browse the menu by category, search it and sort it by price, name or featured items.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/src/pages/Dashboard/Menu.tsx#L37"
+      },
+      {
+        "text": "Build a custom sundae with a base, 1 to 3 flavors, up to 5 toppings and an optional drizzle, priced by the API.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/customize_routes.py#L106"
+      },
+      {
+        "text": "Check out for delivery or pickup and record a payment method; delivery costs ₱50 and is free from ₱1,000.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/order_routes.py#L281"
+      },
+      {
+        "text": "Apply a promo code, which the API checks for being active and unexpired before discounting the order.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/promotion_routes.py#L24"
+      },
+      {
+        "text": "Cancel an order while it is still pending, which puts the stock back.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/order_routes.py#L310"
+      },
+      {
+        "text": "Open a receipt for an order and print it.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/src/pages/receipt/ReceiptPage.tsx#L46"
+      },
+      {
+        "text": "Reset a forgotten password with a 6-digit emailed code (printed to the API console when SMTP is not set).",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/auth_routes.py#L109"
+      },
+      {
+        "text": "Admins can add products with a photo, price and stock, and edit or delete them.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/product_routes.py#L107"
+      },
+      {
+        "text": "Admins can move an order to processing, delivered or cancelled.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/order_routes.py#L158"
+      },
+      {
+        "text": "Admins can see best sellers and low-stock products on the overview screen.",
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/src/pages/Admin/SalesAnalytics.tsx#L147"
+      }
+    ],
+    "parts": [
+      {
+        "id": "spa",
+        "name": "Web app",
+        "tech": "React 18, TypeScript, Vite, Tailwind",
+        "job": "Customer pages, admin dashboard and receipt pages"
+      },
+      {
+        "id": "client",
+        "name": "API client",
+        "tech": "Axios",
+        "job": "Adds the token, retries failed reads and turns errors into messages"
+      },
+      {
+        "id": "api",
+        "name": "REST API",
+        "tech": "Flask, Flask-JWT-Extended",
+        "job": "Registers route blueprints for auth, products, cart, orders and admin"
+      },
+      {
+        "id": "orders",
+        "name": "Order logic",
+        "tech": "Flask blueprint",
+        "job": "Validates orders, computes totals and reserves stock"
+      },
+      {
+        "id": "db",
+        "name": "Database",
+        "tech": "MongoDB, PyMongo",
+        "job": "Stores users, products, carts, orders, promotions, options and feedback"
+      },
+      {
+        "id": "mail",
+        "name": "Mailer",
+        "tech": "Python smtplib",
+        "job": "Sends reset codes and admin emails; logs to console without SMTP"
+      }
+    ],
+    "links": [
+      {
+        "from": "spa",
+        "to": "client",
+        "says": "page and store requests"
+      },
+      {
+        "from": "client",
+        "to": "api",
+        "says": "JSON over HTTP with a bearer token"
+      },
+      {
+        "from": "api",
+        "to": "orders",
+        "says": "order, status and cancel requests"
+      },
+      {
+        "from": "orders",
+        "to": "db",
+        "says": "stock updates and order documents"
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "says": "reads and writes collections"
+      },
+      {
+        "from": "api",
+        "to": "mail",
+        "says": "reset codes and admin messages"
+      }
+    ],
+    "decisions": [
+      {
+        "title": "Taking stock with a conditional update",
+        "problem": "Two buyers can check out the last items at the same moment, and a separate read then write would let both succeed.",
+        "choice": "Each line is decremented by a single update that only matches if stock is at least the quantity. If a later line fails that check, the lines already taken are restocked. This is not a database transaction.",
+        "file": "backend/order_routes.py",
+        "from": 254,
+        "to": 265,
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/order_routes.py#L254-L265",
+        "code": "# Pass 2: atomic check-and-decrement so two buyers cannot oversell; roll back on any failure.\nreserved = []\nfor product, qty in lines:\n    if product.get('custom'):\n        continue\n    taken = db.products.update_one({\"_id\": product['_id'], \"stock\": {\"$gte\": qty}}, {\"$inc\": {\"stock\": -qty}})\n    if taken.modified_count == 0:\n        restock(db, reserved)\n        left = db.products.find_one({\"_id\": product['_id']}, {\"stock\": 1}).get('stock', 0)\n        return jsonify({\"error\": f\"Only {left} {product['name']} left in stock\" if left > 0\n                        else f\"{product['name']} is out of stock\"}), 400\n    reserved.append({\"productId\": str(product['_id']), \"quantity\": qty})"
+      },
+      {
+        "title": "A custom sundae becomes a hidden product",
+        "problem": "A built sundae has no catalog entry, and its price should not come from the browser.",
+        "choice": "The API validates the selection, totals it from stored option prices and saves it as a product marked custom. It then goes through the same cart and order flow as menu items and is left out of the menu.",
+        "file": "backend/customize_routes.py",
+        "from": 130,
+        "to": 139,
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/customize_routes.py#L130-L139",
+        "code": "user_id = ObjectId(get_jwt_identity())\n# A private, hidden product so the normal cart/order flow prices it server-side.\nproduct_id = db.products.insert_one({\n    \"name\": \"Custom Sundae\", \"description\": description, \"price\": total,\n    \"image\": \"/uploads/products/20250514_010315_POPPIN_CARAMEL.png\", \"category\": \"Custom\",\n    \"custom\": True, \"ownerId\": user_id, \"featured\": False, \"stock\": 0,\n    \"createdAt\": datetime.utcnow(), \"updatedAt\": datetime.utcnow(),\n}).inserted_id\ndb.cart.update_one({\"userId\": user_id},\n                   {\"$push\": {\"items\": {\"productId\": product_id, \"quantity\": qty}}}, upsert=True)"
+      },
+      {
+        "title": "Password reset needs its own token",
+        "problem": "A password reset skips the current password, so an ordinary login token must not be able to do it.",
+        "choice": "After the emailed code is verified (5 minute expiry, 5 wrong tries), the API issues a 15 minute token with a password_reset claim. The reset route rejects any token without it. Other signed-in routes do not reject a token that has it.",
+        "file": "backend/auth_routes.py",
+        "from": 142,
+        "to": 154,
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/backend/auth_routes.py#L142-L154",
+        "code": "    token = create_access_token(\n        identity=str(user['_id']),\n        expires_delta=timedelta(minutes=15),\n        additional_claims={\"purpose\": \"password_reset\"},\n    )\n    return jsonify({\"message\": \"OTP verified successfully\", \"token\": token}), 200\n\n@auth_bp.route('/api/auth/reset-password', methods=['POST'])\n@jwt_required()\ndef reset_password():\n    # Only the short-lived token from verify-otp may reset without the current password.\n    if get_jwt().get(\"purpose\") != \"password_reset\":\n        return jsonify({\"message\": \"Invalid reset token\"}), 403"
+      },
+      {
+        "title": "Retrying reads but never writes",
+        "problem": "Automatic retries help with a brief server outage, but repeating a POST could place an order twice.",
+        "choice": "The response interceptor retries only GET requests that got no response or a status of 502 or higher, at most twice, waiting longer the second time.",
+        "file": "src/utils/api.ts",
+        "from": 30,
+        "to": 36,
+        "href": "https://github.com/cjw21332/Choosedae---full-system/blob/4cfb9a8ef8c6636f17dc2e3d8714c0f885bc440c/src/utils/api.ts#L30-L36",
+        "code": "// Retry only idempotent reads; retrying a POST could place an order twice.\nconst retriable = !error.response || (status !== undefined && status >= 502);\nif (config && config.method === 'get' && retriable && (config._retries ?? 0) < MAX_GET_RETRIES) {\n  config._retries = (config._retries ?? 0) + 1;\n  await new Promise((r) => setTimeout(r, 600 * config._retries!));\n  return api(config);\n}"
+      }
+    ],
+    "limits": [
+      "There is no payment gateway. GCash and card are only recorded on the order as the chosen method.",
+      "Order creation is not a transaction: if saving the order fails after stock is taken, the stock is not restored.",
+      "The admin status change reads and then writes without a status condition, so a race with a customer cancel could restock twice.",
+      "Suspension is checked at login and on profile load only, so an existing 24 hour token can still place orders.",
+      "Image uploads are checked by file extension and size, not by file content."
+    ],
+    "numbers": [
+      {
+        "label": "API routes",
+        "value": "46"
+      },
+      {
+        "label": "MongoDB collections",
+        "value": "8"
+      },
+      {
+        "label": "Seeded menu products",
+        "value": "22"
+      },
+      {
+        "label": "API smoke test checks",
+        "value": "38"
+      }
+    ],
+    "tests": "One end-to-end script, backend/tests/smoke_test.py, makes 38 checks against a running API and MongoDB: registration, login, cart, custom sundae pricing, promos, checkout totals, stock, permissions, feedback and promotions. It sends one request at a time, so two people checking out at once is not tested. The frontend has no tests yet."
+  },
+  "library": {
+    "does": [
+      {
+        "text": "Register with a student ID in the 23-0001 format, an email and a password.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/register.php#L13"
+      },
+      {
+        "text": "Search books by title, author or ISBN, filter by category or availability, and sort the results.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/books.php#L9"
+      },
+      {
+        "text": "Borrow a book for 14 days, up to 3 at a time, and not while any loan is overdue.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/borrow.php#L14"
+      },
+      {
+        "text": "Renew a loan once if it is not overdue.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/renew.php#L10"
+      },
+      {
+        "text": "Reserve a study room on a weekday between 8 AM and 6 PM for 30 minutes to 3 hours.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/rooms.php#L53"
+      },
+      {
+        "text": "See each room's bookings for a day on a timeline.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/src/pages/RoomReservationPage.tsx#L31"
+      },
+      {
+        "text": "Request a password reset and get a reference number to show staff at the desk.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/reset_request.php#L20"
+      },
+      {
+        "text": "Staff can find a loan by student ID, name or title and check the book in.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/src/pages/admin/OverviewPage.tsx#L49"
+      },
+      {
+        "text": "Staff can add, edit and delete books and set how many copies each has.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/admin/books.php#L22"
+      },
+      {
+        "text": "Staff can complete a reset request, which shows a temporary password to hand to the student.",
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/admin/resets.php#L19"
+      }
+    ],
+    "parts": [
+      {
+        "id": "spa",
+        "name": "Web app",
+        "tech": "React 18, TypeScript, Vite, Tailwind",
+        "job": "Student pages and the staff console under /admin"
+      },
+      {
+        "id": "client",
+        "name": "API client",
+        "tech": "Axios",
+        "job": "Calls the API on the same origin and reports expired sessions"
+      },
+      {
+        "id": "proxy",
+        "name": "Dev proxy",
+        "tech": "Vite",
+        "job": "Forwards /api to the PHP server in development"
+      },
+      {
+        "id": "student",
+        "name": "Student endpoints",
+        "tech": "PHP 8.1+",
+        "job": "One file per action: borrow, renew, return, rooms, login and more"
+      },
+      {
+        "id": "staff",
+        "name": "Staff endpoints",
+        "tech": "PHP",
+        "job": "Catalog, circulation, rooms, students and reset requests"
+      },
+      {
+        "id": "boot",
+        "name": "Shared bootstrap",
+        "tech": "PHP sessions, PDO",
+        "job": "Sessions, auth checks, input helpers and business limits"
+      },
+      {
+        "id": "db",
+        "name": "Database",
+        "tech": "MariaDB",
+        "job": "Users, books, copies, loans, rooms, reservations and reset requests"
+      }
+    ],
+    "links": [
+      {
+        "from": "spa",
+        "to": "client",
+        "says": "page actions"
+      },
+      {
+        "from": "client",
+        "to": "proxy",
+        "says": "/api requests with session cookie"
+      },
+      {
+        "from": "proxy",
+        "to": "student",
+        "says": "student requests"
+      },
+      {
+        "from": "proxy",
+        "to": "staff",
+        "says": "/admin requests"
+      },
+      {
+        "from": "student",
+        "to": "boot",
+        "says": "requireAuth and validation"
+      },
+      {
+        "from": "staff",
+        "to": "boot",
+        "says": "requireAdmin role check"
+      },
+      {
+        "from": "boot",
+        "to": "db",
+        "says": "prepared statements over PDO"
+      }
+    ],
+    "decisions": [
+      {
+        "title": "Locking the room row to stop double booking",
+        "problem": "Two students could both see a free slot and book it at the same time.",
+        "choice": "Inside a transaction the code locks the room's row with FOR UPDATE, then looks for an overlapping approved booking and inserts. Bookings for the same room are therefore handled one at a time.",
+        "file": "api/rooms.php",
+        "from": 64,
+        "to": 73,
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/rooms.php#L64-L73",
+        "code": "$db = db();\n$db->beginTransaction();\ntry {\n    query('SELECT id FROM meeting_rooms WHERE id = ? FOR UPDATE', [$roomId]); // serialize bookings per room\n    $clash = query(\"SELECT 1 FROM room_reservations WHERE room_id = ? AND status = 'approved' AND start_time < ? AND end_time > ?\",\n        [$roomId, $e, $s])->fetch();\n    if ($clash) fail('That time overlaps an existing booking. Please pick another slot.', 409);\n    query('INSERT INTO room_reservations (room_id, user_id, start_time, end_time, purpose) VALUES (?, ?, ?, ?, ?)',\n        [$roomId, $userId, $s, $e, $purpose]);\n    $db->commit();"
+      },
+      {
+        "title": "Borrowing a physical copy inside one transaction",
+        "problem": "Requests arriving at the same moment from separate sessions could break the loan limit or take the same copy.",
+        "choice": "The student's active loans and then one available copy are read with FOR UPDATE, the rules are checked, and the copy is marked borrowed and the loan inserted before commit.",
+        "file": "api/borrow.php",
+        "from": 10,
+        "to": 23,
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/borrow.php#L10-L23",
+        "code": "// Lock this user's active loans so two quick clicks cannot exceed the limit.\n$active = query(\"SELECT br.id, bc.book_id, (br.due_date < NOW()) AS overdue FROM borrowings br\n                 JOIN book_copies bc ON bc.id = br.book_copy_id\n                 WHERE br.user_id = ? AND br.status = 'active' FOR UPDATE\", [$userId])->fetchAll();\nif (array_filter($active, fn($l) => $l['overdue'])) fail('Please return your overdue book(s) before borrowing more.', 409);\nif (count($active) >= MAX_ACTIVE_LOANS) fail('You can borrow up to ' . MAX_ACTIVE_LOANS . ' books at a time. Return one first.', 409);\nif (in_array($bookId, array_map('intval', array_column($active, 'book_id')), true)) fail('You already have a copy of this book.', 409);\n\n$copy = query(\"SELECT id FROM book_copies WHERE book_id = ? AND status = 'available' LIMIT 1 FOR UPDATE\", [$bookId])->fetch();\nif (!$copy) fail('Sorry, all copies of this book are currently borrowed.', 409);\n\nquery(\"UPDATE book_copies SET status = 'borrowed' WHERE id = ?\", [$copy['id']]);\nquery('INSERT INTO borrowings (user_id, book_copy_id, due_date) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ' . LOAN_DAYS . ' DAY))',\n    [$userId, $copy['id']]);"
+      },
+      {
+        "title": "Guarding loan history when copies are removed",
+        "problem": "Deleting a book copy cascades to its borrowing records, so lowering a copy count could wipe history.",
+        "choice": "The code refuses to remove copies on loan, picks other copies with the fewest past loans first, and refuses the change if any chosen copy was ever borrowed. These reads do not lock the rows, so a loan made during the edit could still be lost.",
+        "file": "api/admin/books.php",
+        "from": 57,
+        "to": 68,
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/admin/books.php#L57-L68",
+        "code": "} elseif ($copies < $total) {\n    // Only shelved copies can be removed; borrowed ones are still with students.\n    $removable = (int)($have['available'] ?? 0) + (int)($have['maintenance'] ?? 0);\n    if ($total - $copies > $removable) fail('Only copies on the shelf can be removed. ' . ($have['borrowed'] ?? 0) . ' are on loan right now.', 409);\n    // Copies that were ever borrowed are kept (their loans cascade); remove never-borrowed shelf copies first.\n    $ids = query(\"SELECT c.id FROM book_copies c WHERE c.book_id = ? AND c.status <> 'borrowed'\n                  ORDER BY (SELECT COUNT(*) FROM borrowings b WHERE b.book_copy_id = c.id), c.id DESC\", [$id])->fetchAll(PDO::FETCH_COLUMN);\n    $drop = array_slice($ids, 0, $total - $copies);\n    $inUse = query('SELECT COUNT(DISTINCT book_copy_id) FROM borrowings WHERE book_copy_id IN (' . implode(',', array_map('intval', $drop)) . ')')->fetchColumn();\n    if ($inUse) fail('Some of those copies have loan history and are kept for records. Mark fewer copies for removal.', 409);\n    query('DELETE FROM book_copies WHERE id IN (' . implode(',', array_map('intval', $drop)) . ')');\n}"
+      },
+      {
+        "title": "Password reset without an email service",
+        "problem": "There is no email service configured, and a reset form can reveal which student IDs exist.",
+        "choice": "The form returns a reference number whether or not the account matches, and records a request only if it does. The documented process is for staff to check the school ID in person, then issue a temporary password.",
+        "file": "api/reset_request.php",
+        "from": 18,
+        "to": 28,
+        "href": "https://github.com/cjw21332/Library-Management-System/blob/67fb3e6ab8fc3afb4f2e39d7ea51d3e6e021600b/api/reset_request.php#L18-L28",
+        "code": "// Unambiguous characters only, so it reads cleanly over the counter.\n$alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';\n$reference = 'RST-' . implode('', array_map(fn() => $alphabet[random_int(0, strlen($alphabet) - 1)], range(1, 6)));\n\n$user = query('SELECT id FROM users WHERE student_id = ? AND email = ?', [$studentId, $email])->fetch();\nif ($user) {\n    query(\"UPDATE password_reset_requests SET status = 'expired' WHERE user_id = ? AND status = 'pending'\", [$user['id']]);\n    query('INSERT INTO password_reset_requests (user_id, reference) VALUES (?, ?)', [$user['id'], $reference]);\n}\n// Same answer either way, so this form cannot be used to discover which student IDs are registered.\nok(['reference' => $reference], 'Request received');"
+      }
+    ],
+    "limits": [
+      "The reset form hides whether an account exists, but registration and the login lockout messages still reveal registered student IDs.",
+      "The limit of 3 upcoming reservations is checked before the transaction, so two logins of the same student could exceed it.",
+      "The temporary password given by staff does not expire and the student is not forced to change it.",
+      "The catalog query returns at most 200 books and has no paging.",
+      "The reset request limit is counted per session, so clearing cookies resets it."
+    ],
+    "numbers": [
+      {
+        "label": "API endpoint files",
+        "value": "21"
+      },
+      {
+        "label": "Database tables",
+        "value": "7"
+      },
+      {
+        "label": "Student smoke test checks",
+        "value": "43"
+      },
+      {
+        "label": "Staff smoke test checks",
+        "value": "41"
+      }
+    ],
+    "tests": "Two scripts call a live API and database: smoke-test.sh (43 checks on sign-in, borrowing limits, renewals, room overlap, profile and lockout) and admin-smoke-test.sh (41 checks on refused access, then the staff flows). Requests go one at a time, so the locking is not tested under load. There are no unit or frontend tests yet."
+  },
+  "look": {
+    "does": [
+      {
+        "text": "A student can create an account with a student number in the 00-0000 format.",
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/signup.php#L16"
+      },
+      {
+        "text": "A student can search and filter open jobs by keyword, location and employment type.",
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/jobsearch.php#L111"
+      },
+      {
+        "text": "A student can apply with an uploaded resumé and an uploaded or typed cover letter.",
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/apply.php#L32"
+      },
+      {
+        "text": "A student can withdraw an application while it is still pending.",
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/dashboard.php#L15"
+      },
+      {
+        "text": "A company can post and edit jobs, and close or reopen them.",
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/company_dashboard.php#L136"
+      },
+      {
+        "text": "A company can upload photos to its background and culture galleries and delete them.",
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/company_dashboard.php#L75"
+      },
+      {
+        "text": "A company can publish events with a date, venue, registration link, topics and a cover image.",
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/company_events.php#L66"
+      },
+      {
+        "text": "A company can filter applicants and mark an application pending, reviewed, accepted or rejected.",
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/applicants.php#L11"
+      }
+    ],
+    "parts": [
+      {
+        "id": "ui",
+        "name": "Browser UI",
+        "tech": "Plain JavaScript and CSS",
+        "job": "Dialogs, list filtering, upload previews and submit handling"
+      },
+      {
+        "id": "pages",
+        "name": "PHP pages",
+        "tech": "PHP",
+        "job": "Render student and company screens and handle their form posts"
+      },
+      {
+        "id": "shared",
+        "name": "Shared includes",
+        "tech": "PHP sessions",
+        "job": "Session setup, CSRF checks, escaping and upload validation"
+      },
+      {
+        "id": "db",
+        "name": "Database",
+        "tech": "MySQL or MariaDB, mysqli",
+        "job": "Stores users, companies, jobs, applications and events"
+      },
+      {
+        "id": "storage",
+        "name": "Private file storage",
+        "tech": "Local filesystem",
+        "job": "Holds resumés and cover letters outside the web root"
+      },
+      {
+        "id": "download",
+        "name": "Download endpoint",
+        "tech": "PHP",
+        "job": "Checks who is asking before streaming an applicant file"
+      }
+    ],
+    "links": [
+      {
+        "from": "ui",
+        "to": "pages",
+        "says": "form posts and page requests"
+      },
+      {
+        "from": "pages",
+        "to": "shared",
+        "says": "session, CSRF and upload checks"
+      },
+      {
+        "from": "pages",
+        "to": "db",
+        "says": "queries and updates"
+      },
+      {
+        "from": "pages",
+        "to": "storage",
+        "says": "validated application files"
+      },
+      {
+        "from": "download",
+        "to": "db",
+        "says": "looks up the application owner"
+      },
+      {
+        "from": "download",
+        "to": "storage",
+        "says": "reads the requested file"
+      }
+    ],
+    "decisions": [
+      {
+        "title": "Applicant files are served only through a check",
+        "problem": "Resumés contain personal data, so a guessable public URL would expose them.",
+        "choice": "Files are stored outside the web root and streamed by download.php. It allows only the company that owns the job or the student who applied, and returns 404 for everyone else.",
+        "file": "public/download.php",
+        "from": 7,
+        "to": 19,
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/download.php#L7-L19",
+        "code": "$stmt = $conn->prepare('SELECT a.user_id, a.resume_path, a.cover_letter_path, a.first_name, a.last_name, j.company_id\n    FROM job_applications a JOIN company_jobs j ON j.job_id = a.job_id WHERE a.application_id = ?');\n$stmt->bind_param('i', $id);\n$stmt->execute();\n$app = $stmt->get_result()->fetch_assoc();\n\n$allowed = $app && ((isset($_SESSION['company_id']) && (int)$_SESSION['company_id'] === (int)$app['company_id'])\n                 || (isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] === (int)$app['user_id']));\n$file = $app[$kind === 'cover' ? 'cover_letter_path' : 'resume_path'] ?? null;\n$dir = STORAGE_DIR . ($kind === 'cover' ? '/cover_letters' : '/resumes');\n$path = $file ? \"$dir/\" . basename($file) : null;\n\nif (!$allowed || !$path || !is_file($path)) { http_response_code(404); exit('File not found.'); }"
+      },
+      {
+        "title": "Uploads are typed by content, not by file name",
+        "problem": "A file's name and browser-reported type can be faked, and some systems detect a .docx file as a zip.",
+        "choice": "The MIME type is read from the file contents and matched against an allow-list that also picks the saved extension. A zip result is accepted only when the original name ends in .docx, and every file gets a random name.",
+        "file": "public/includes/bootstrap.php",
+        "from": 52,
+        "to": 61,
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/includes/bootstrap.php#L52-L61",
+        "code": "    if ($file['size'] > $max_mb * 1024 * 1024) return [null, \"File is larger than {$max_mb} MB.\"];\n    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);\n    $ext = $allowed[$mime] ?? null;\n    if (!$ext) return [null, 'Unsupported file type. Allowed: ' . implode(', ', array_unique(array_values($allowed))) . '.'];\n    if ($mime === 'application/zip' && strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== 'docx') return [null, 'Unsupported file type.'];\n    if (!is_dir($dir)) mkdir($dir, 0775, true);\n    $name = bin2hex(random_bytes(12)) . '.' . $ext;\n    if (!move_uploaded_file($file['tmp_name'], \"$dir/$name\")) return [null, 'Could not save the uploaded file.'];\n    return [$name, null];\n}"
+      },
+      {
+        "title": "Ownership is part of the UPDATE statement",
+        "problem": "A company could change the application id in a form and edit another company's applicant.",
+        "choice": "The status update joins to the job and requires the signed-in company id, so a foreign id matches no rows. The new status must also be one of four allowed values.",
+        "file": "public/applicants.php",
+        "from": 6,
+        "to": 17,
+        "href": "https://github.com/cjw21332/Look/blob/388c9e466a9de398baece9cf2c7b4f10025d6a95/public/applicants.php#L6-L17",
+        "code": "if ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    csrf_check();\n    $id = (int)($_POST['application_id'] ?? 0);\n    $status = $_POST['status'] ?? '';\n    if (in_array($status, STATUSES, true)) {\n        $stmt = $conn->prepare('UPDATE job_applications a JOIN company_jobs j ON j.job_id = a.job_id SET a.status = ? WHERE a.application_id = ? AND j.company_id = ?');\n        $stmt->bind_param('sii', $status, $id, $company_id);\n        $stmt->execute();\n        flash('Application marked as ' . $status . '.');\n    }\n    redirect('applicants.php?' . http_build_query(array_filter(['job' => $_POST['job'] ?? null, 'status' => $_POST['filter_status'] ?? null])));\n}"
+      }
+    ],
+    "limits": [
+      "Duplicate applications are stopped by a lookup before the insert, with no unique database key, so two simultaneous submissions could both be saved.",
+      "Email, username and student number have ordinary indexes, not unique ones, so uniqueness relies on a check in the signup code.",
+      "The student number is checked for format only. Enrolment is not verified.",
+      "Login has no attempt limit or lockout.",
+      "The 20 seeded events are dated 2023, so a fresh install shows them as past events."
+    ],
+    "numbers": [
+      {
+        "label": "Database tables",
+        "value": "9"
+      },
+      {
+        "label": "PHP pages",
+        "value": "13"
+      },
+      {
+        "label": "Seeded events",
+        "value": "20"
+      }
+    ],
+    "tests": "This one has no automated tests."
+  },
+  "kaivegan": {
+    "does": [
+      {
+        "text": "A cashier can filter the photo menu by category or search, and tap an item to add it.",
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/web/src/pages/Register.tsx#L34"
+      },
+      {
+        "text": "A cashier can change item quantities with plus and minus buttons or by typing.",
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/web/src/pages/Register.tsx#L212"
+      },
+      {
+        "text": "A cashier must choose Dine-In or Take-Out, which is saved with the sale.",
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/server/order.js#L18"
+      },
+      {
+        "text": "A cashier can enter cash with quick-amount buttons and see the change or shortfall as they type.",
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/web/src/pages/Register.tsx#L263"
+      },
+      {
+        "text": "A cashier can print a receipt laid out at 72 mm wide for thermal paper.",
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/web/src/index.css#L137"
+      },
+      {
+        "text": "A user can pick a date and see its sales total, order count, items sold and transactions.",
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/server/index.js#L81"
+      },
+      {
+        "text": "A user can click a past order to reopen its receipt.",
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/web/src/pages/Orders.tsx#L80"
+      }
+    ],
+    "parts": [
+      {
+        "id": "web",
+        "name": "Register and Orders UI",
+        "tech": "React 19, TypeScript, Vite, Tailwind CSS",
+        "job": "Builds the cart, takes payment and shows receipts and daily orders"
+      },
+      {
+        "id": "client",
+        "name": "API client",
+        "tech": "fetch",
+        "job": "Calls the API and turns failures into readable messages"
+      },
+      {
+        "id": "api",
+        "name": "API server",
+        "tech": "Node.js, Express 5",
+        "job": "Serves the menu and sales routes, and the built web app"
+      },
+      {
+        "id": "order",
+        "name": "Order math module",
+        "tech": "Plain JavaScript",
+        "job": "Validates a sale and computes totals and change in centavos"
+      },
+      {
+        "id": "db",
+        "name": "Database",
+        "tech": "MySQL or MariaDB, mysql2",
+        "job": "Stores products, transactions and their line items"
+      }
+    ],
+    "links": [
+      {
+        "from": "web",
+        "to": "client",
+        "says": "cart, order type and cash paid"
+      },
+      {
+        "from": "client",
+        "to": "api",
+        "says": "JSON over /api"
+      },
+      {
+        "from": "api",
+        "to": "order",
+        "says": "request body and database prices"
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "says": "parameterized queries"
+      }
+    ],
+    "decisions": [
+      {
+        "title": "The server reprices every sale in centavos",
+        "problem": "Floating-point money can round wrongly, and a total sent by the browser can be altered.",
+        "choice": "The browser sends the order type, product ids, quantities and cash amount, but no prices or total. The server takes prices from the database, does the maths in integer centavos and rejects underpayment.",
+        "file": "server/order.js",
+        "from": 33,
+        "to": 43,
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/server/order.js#L33-L43",
+        "code": "const lines = [...merged].map(([id, quantity]) => {\n  const p = products.get(id);\n  const unit = toCents(p.price);\n  return { product_id: id, product_name: p.name, unit_cents: unit, quantity, line_cents: unit * quantity };\n});\nconst totalCents = lines.reduce((s, l) => s + l.line_cents, 0);\n\nconst paidStr = String(amount_paid ?? '').trim();\nif (!/^\\d{1,7}(\\.\\d{1,2})?$/.test(paidStr)) throw new OrderError('Enter a valid amount paid.');\nconst paidCents = toCents(paidStr);\nif (paidCents < totalCents) throw new OrderError('Insufficient payment. Please pay the full amount.');"
+      },
+      {
+        "title": "Receipt numbers come from the row id",
+        "problem": "The original timestamp-based numbers could repeat within the same second.",
+        "choice": "Inside the sale transaction, the row is inserted first and its number is then built from the date and the auto-increment id. Line items are saved in the same transaction.",
+        "file": "server/index.js",
+        "from": 37,
+        "to": 48,
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/server/index.js#L37-L48",
+        "code": "try {\n  await conn.beginTransaction();\n  const [r] = await conn.execute(\n    'INSERT INTO transactions (order_type, total_price, amount_paid, cash_change) VALUES (?, ?, ?, ?)',\n    [order.order_type, fromCents(order.totalCents), fromCents(order.paidCents), fromCents(order.changeCents)],\n  );\n  const id = r.insertId;\n  // Number derived from the auto-increment id, so two orders in the same second never collide.\n  await conn.execute(\n    \"UPDATE transactions SET transaction_number = CONCAT('TXN-', DATE_FORMAT(created_at, '%Y%m%d'), '-', LPAD(id, 6, '0')) WHERE id = ?\",\n    [id],\n  );"
+      },
+      {
+        "title": "Line items keep the name and price at sale time",
+        "problem": "Editing a menu price or name would otherwise change what old receipts show.",
+        "choice": "Each line item stores its own product name, unit price and line total alongside the product id.",
+        "file": "database/schema.sql",
+        "from": 27,
+        "to": 37,
+        "href": "https://github.com/cjw21332/kaivegan/blob/8b8028f2dcf7322fcceb2dfd2acadef8749fde66/database/schema.sql#L27-L37",
+        "code": "CREATE TABLE IF NOT EXISTS transaction_items (\n  id             INT AUTO_INCREMENT PRIMARY KEY,\n  transaction_id INT NOT NULL,\n  product_id     INT NOT NULL,\n  product_name   VARCHAR(80) NOT NULL,   -- snapshot, so old receipts survive menu edits\n  unit_price     DECIMAL(10,2) NOT NULL,\n  quantity       INT NOT NULL CHECK (quantity > 0),\n  line_total     DECIMAL(10,2) NOT NULL,\n  FOREIGN KEY (transaction_id) REFERENCES transactions(id) ON DELETE CASCADE,\n  FOREIGN KEY (product_id) REFERENCES products(id)\n);"
+      }
+    ],
+    "limits": [
+      "The API has no login or authorization, so anyone who can reach it can record sales and read the order history.",
+      "Tests cover the order math only, not the API routes, database or interface.",
+      "The menu has no editing screen. Prices and items are changed directly in the database.",
+      "The database setup script assumes XAMPP on Windows at C:\\xampp.",
+      "Product photos are stock images, not photos of the stall's food."
+    ],
+    "numbers": [
+      {
+        "label": "API routes",
+        "value": "5"
+      },
+      {
+        "label": "Database tables",
+        "value": "3"
+      },
+      {
+        "label": "Menu items",
+        "value": "15"
+      },
+      {
+        "label": "Automated tests",
+        "value": "3"
+      }
+    ],
+    "tests": "Three tests in server/order.test.js cover centavo totals and change, merging duplicate lines, exact payment, and refusing bad payments, order types, items and quantities."
+  },
+  "cafepos": {
+    "does": [
+      {
+        "text": "A cashier taps menu items into an order and changes quantities in an order panel.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/cashier_dashboard.js#L54"
+      },
+      {
+        "text": "A cashier can mark any order line with a 20% Senior/PWD discount.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/cashier_dashboard.js#L91"
+      },
+      {
+        "text": "Checkout records cash (with change), a GCash or Maya choice, or a card entry. No payment gateway is connected.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/api.php#L84"
+      },
+      {
+        "text": "A cashier can print a receipt for a completed sale.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/cashier_dashboard.js#L347"
+      },
+      {
+        "text": "A manager sees today's order count and sales total.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/api.php#L57"
+      },
+      {
+        "text": "A manager edits stock and price for an item, or adds 10 to its stock with one button.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/manager_dashboard.js#L128"
+      },
+      {
+        "text": "A manager adds a menu item with a photo that the browser resizes before upload.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/manager_dashboard.js#L175"
+      },
+      {
+        "text": "A manager removes an item from the menu while past sale records are kept.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/api.php#L187"
+      },
+      {
+        "text": "A manager can filter inventory to low or out-of-stock items (5 units or fewer).",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/manager_dashboard.js#L33"
+      },
+      {
+        "text": "Staff search the menu by name or SKU, and pressing Enter at the register adds the first match.",
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/cashier_dashboard.js#L373"
+      }
+    ],
+    "parts": [
+      {
+        "id": "ui",
+        "name": "Register and inventory pages",
+        "tech": "HTML, CSS, vanilla JavaScript",
+        "job": "Cashier and manager screens, order preview and receipt"
+      },
+      {
+        "id": "auth",
+        "name": "Login and signup",
+        "tech": "PHP sessions",
+        "job": "Checks credentials and stores role and username in the session"
+      },
+      {
+        "id": "api",
+        "name": "JSON API",
+        "tech": "PHP",
+        "job": "Checks the session and role, then handles menu, stock and sales actions"
+      },
+      {
+        "id": "rules",
+        "name": "Order rules",
+        "tech": "PHP pure functions",
+        "job": "Computes totals in centavos and validates carts and photos"
+      },
+      {
+        "id": "db",
+        "name": "Database",
+        "tech": "MariaDB/MySQL via PDO",
+        "job": "Stores users, products, sales and sale items"
+      }
+    ],
+    "links": [
+      {
+        "from": "ui",
+        "to": "auth",
+        "says": "login and signup form posts"
+      },
+      {
+        "from": "ui",
+        "to": "api",
+        "says": "JSON requests with session cookie"
+      },
+      {
+        "from": "api",
+        "to": "rules",
+        "says": "cart, prices and photo data to check"
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "says": "prepared queries and transactions"
+      },
+      {
+        "from": "auth",
+        "to": "db",
+        "says": "user lookup and insert"
+      }
+    ],
+    "decisions": [
+      {
+        "title": "Stopping two sales from taking the same stock",
+        "problem": "Two tills can try to sell the last units of an item at the same time, and the stock shown in a browser may be out of date.",
+        "choice": "The sale runs in a transaction that selects the ordered products with FOR UPDATE and checks stock on the locked rows. A short or removed item rolls back the order with a 409; otherwise stock is deducted and the sale committed in the same transaction.",
+        "file": "api.php",
+        "from": 68,
+        "to": 80,
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/api.php#L68-L80",
+        "code": "$pdo->beginTransaction();\n$skus = array_keys($cart);\n$st = $pdo->prepare('SELECT * FROM products WHERE active = 1 AND sku IN (' . implode(',', array_fill(0, count($skus), '?')) . ') FOR UPDATE');\n$st->execute($skus);\n$found = [];\nforeach ($st->fetchAll() as $p) $found[$p['sku']] = $p;\n$lines = [];\nforeach ($cart as $sku => $c) {\n    $p = $found[$sku] ?? null;\n    if (!$p) { $pdo->rollBack(); fail('An item in this order was removed from the menu. Refresh and try again.', 409); }\n    if ((int) $p['qty'] < $c['qty']) { $pdo->rollBack(); fail(\"Only {$p['qty']} {$p['name']} left in stock. Adjust the order and try again.\", 409); }\n    $lines[] = ['sku' => $sku, 'name' => $p['name'], 'qty' => $c['qty'], 'disc' => $c['disc'], 'price_cents' => to_cents($p['price'])];\n}"
+      },
+      {
+        "title": "Computing money in integer centavos on the server",
+        "problem": "Floating point sums can drift, and totals sent by a browser cannot be trusted.",
+        "choice": "The server takes prices from the database, converts them to integer centavos, and rounds the discount once across all discounted lines and the VAT once on the net. The browser total is a preview.",
+        "file": "pos.php",
+        "from": 16,
+        "to": 28,
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/pos.php#L16-L28",
+        "code": "function compute_totals(array $lines): array {\n    $subtotal = 0;\n    $discountExact = 0;\n    foreach ($lines as $l) {\n        $gross = $l['price_cents'] * $l['qty'];\n        $subtotal += $gross;\n        if (!empty($l['disc'])) $discountExact += $gross * DISCOUNT_PCT;\n    }\n    $discount = (int) round($discountExact / 100);\n    $net = $subtotal - $discount;\n    $vat = (int) round($net * VAT_RATE_PCT / 100);\n    return ['subtotal' => $subtotal, 'discount' => $discount, 'net' => $net, 'vat' => $vat, 'total' => $net + $vat];\n}"
+      },
+      {
+        "title": "Checking an uploaded photo by its bytes",
+        "problem": "A data URL's declared type can claim to be an image when the content is something else.",
+        "choice": "The server allows only JPEG, PNG or WebP data URLs, decodes base64 in strict mode, caps the decoded size at 2 MB, and requires getimagesizefromstring to recognise the bytes as an image.",
+        "file": "pos.php",
+        "from": 45,
+        "to": 50,
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/pos.php#L45-L50",
+        "code": "/** Validates an uploaded photo data URL (JPEG/PNG/WebP, max 2 MB decoded). */\nfunction valid_photo($image): bool {\n    if (!is_string($image) || !preg_match('#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$#', $image, $m)) return false;\n    $bytes = base64_decode($m[2], true);\n    return $bytes !== false && strlen($bytes) <= 2 * 1024 * 1024 && @getimagesizefromstring($bytes) !== false;\n}"
+      },
+      {
+        "title": "Removing menu items without losing sales history",
+        "problem": "Past sale lines store the item's SKU with no foreign key, so deleting a product could later free that SKU for a different item. Product names must also stay unique.",
+        "choice": "Removal only sets active to 0. Adding an item with a removed item's name revives the old row under the same SKU, while a new name gets the next SKU number inside the same transaction.",
+        "file": "api.php",
+        "from": 164,
+        "to": 179,
+        "href": "https://github.com/cjw21332/cafepos/blob/5f566c66cbeb2f084e22ab193daadb65c5bee7ab/api.php#L164-L179",
+        "code": "$pdo->beginTransaction();\n$st = $pdo->prepare('SELECT sku, active FROM products WHERE name = ? FOR UPDATE');\n$st->execute([$name]);\n$existing = $st->fetch();\nif ($existing && $existing['active']) { $pdo->rollBack(); fail('An item with that name already exists.', 409); }\nif ($existing) {\n    // Re-adding a removed item: bring it back with the new details (keeps its SKU and sales history).\n    $sku = $existing['sku'];\n    $pdo->prepare('UPDATE products SET category = ?, price = ?, qty = ?, image = ?, active = 1 WHERE sku = ?')\n        ->execute([$category, round((float) $price, 2), $qty, $body['image'], $sku]);\n} else {\n    $max = (int) $pdo->query(\"SELECT COALESCE(MAX(CAST(SUBSTRING(sku, 4) AS UNSIGNED)), 0) FROM products FOR UPDATE\")->fetchColumn();\n    $sku = 'SKU' . str_pad((string) ($max + 1), 3, '0', STR_PAD_LEFT);\n    $pdo->prepare('INSERT INTO products (sku, name, category, price, qty, image) VALUES (?, ?, ?, ?, ?, ?)')\n        ->execute([$sku, $name, $category, round((float) $price, 2), $qty, $body['image']]);\n}"
+      }
+    ],
+    "limits": [
+      "The public signup form lets anyone create a manager account, with no approval step, which undercuts the manager-only checks.",
+      "Passwords are stored and compared in plain text, and there is no limit on login attempts. The README calls the seed logins demo only.",
+      "Card and e-wallet payments are simulated: the server generates a random reference and contacts no payment provider.",
+      "A manager's Save writes an absolute stock number, so a page loaded before a sale can overwrite that sale's deduction.",
+      "Tests cover order math, input validation and seed photos. Nothing tests the API, login, database or simultaneous sales."
+    ],
+    "numbers": [
+      {
+        "label": "API actions",
+        "value": "9"
+      },
+      {
+        "label": "Database tables",
+        "value": "4"
+      },
+      {
+        "label": "Seeded menu items",
+        "value": "41"
+      },
+      {
+        "label": "Test files",
+        "value": "2"
+      },
+      {
+        "label": "PHP test checks",
+        "value": "14"
+      }
+    ],
+    "tests": "Two plain scripts, no framework. tests/pos_test.php checks server totals, centavo conversion, rejected carts and photo validation. tests/totals.test.js checks browser totals, HTML escaping, and that the 41 menu items have unique SKUs and images on disk."
+  }
+}

@@ -42,3 +42,6 @@ export function describe(cell: { date: string; count: number }) {
   const what = cell.count === 0 ? 'No contributions' : `${cell.count} contribution${cell.count === 1 ? '' : 's'}`
   return `${what} on ${LONG[m - 1]} ${ordinal(d)}.`
 }
+
+/** '2026-09' becomes 'Sep 2026'. */
+export const month = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })

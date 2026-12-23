@@ -2,63 +2,77 @@
   {
     "file": "01-launch.jpg",
     "title": "Launch",
-    "caption": "The first screen checks the device (Android version, network, camera permission) before the user starts or signs in.",
+    "caption": "What the app does before anyone signs up: log sets, scan meals, earn badges, ask Phiq.",
     "w": 390,
     "h": 844
   },
   {
     "file": "02-register.jpg",
     "title": "Create an account",
-    "caption": "Registration with name, email and password, plus consent to the terms and to health-data processing.",
+    "caption": "Name, email and password, with consent to the terms and to the privacy and camera notices.",
     "w": 390,
     "h": 844
   },
   {
     "file": "03-goals.jpg",
-    "title": "Calibration: training goal",
-    "caption": "Step 2 of 4 of onboarding. The user picks a goal; progress is saved on the device so setup can be resumed later.",
+    "title": "Setup: training goal",
+    "caption": "Step 2 of 4. The goal shapes the plan; the target weight and date can be skipped.",
     "w": 390,
     "h": 844
   },
   {
     "file": "04-home.jpg",
-    "title": "Home",
-    "caption": "Today’s session, day streak, points and level, daily missions and a nutrition summary in one view.",
+    "title": "Today",
+    "caption": "The next workout first, then the week, body weight against the goal, and what is left to eat.",
     "w": 390,
     "h": 844
   },
   {
-    "file": "05-exercise-library.jpg",
-    "title": "Exercise library",
-    "caption": "Search exercises and filter by muscle group and equipment. Each entry lists target muscles, equipment and difficulty.",
+    "file": "05-coach.jpg",
+    "title": "Coach",
+    "caption": "Today’s session with every exercise, its sets, load and rest. Programs and the exercise library sit one tap away.",
     "w": 390,
     "h": 844
   },
   {
-    "file": "06-nutrition.jpg",
+    "file": "06-log-sets.jpg",
+    "title": "Log a workout",
+    "caption": "Each set is confirmed on its own and saved to the account, with warm-up sets worked out from the load.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "07-nutrition.jpg",
     "title": "Nutrition",
-    "caption": "Calories and macros left for the day, the meal scanner entry point and today’s logged meals.",
+    "caption": "Calories and macros for the day, and four ways to add food: photo, label, search or upload.",
     "w": 390,
     "h": 844
   },
   {
-    "file": "07-meal-review.jpg",
+    "file": "08-meal-review.jpg",
     "title": "Review a scanned meal",
-    "caption": "The estimate lists detected foods with confidence scores, flags low-confidence items, and lets the user set meal and portion before saving.",
+    "caption": "The estimate lists each food with its confidence. Weights can be corrected and foods swapped or left out before saving.",
     "w": 390,
     "h": 844
   },
   {
-    "file": "08-quests.jpg",
+    "file": "09-quests.jpg",
     "title": "Quests",
-    "caption": "Level progress, the streak tracker, daily missions and badges.",
+    "caption": "Level, streak and daily missions, each with its points and progress.",
     "w": 390,
     "h": 844
   },
   {
-    "file": "09-leaderboard.jpg",
+    "file": "10-leaderboard.jpg",
     "title": "Leaderboard",
-    "caption": "Weekly, monthly and all-time rankings with the user’s own position pinned at the bottom.",
+    "caption": "Weekly, monthly and all-time rankings, with your own place on top. A second tab ranks strength.",
+    "w": 390,
+    "h": 844
+  },
+  {
+    "file": "11-progress.jpg",
+    "title": "Progress",
+    "caption": "Body measurements and training volume over time, plus muscles trained and personal records.",
     "w": 390,
     "h": 844
   }

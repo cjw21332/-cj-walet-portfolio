@@ -9,3 +9,7 @@ npm-debug.log*
 yarn-error.log*
 tsconfig.tsbuildinfo
 .vercel
+
+scene/uv/
+scene/__pycache__/
+scene/counter.blend*

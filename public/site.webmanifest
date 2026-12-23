@@ -1,0 +1,1 @@
+{ "name": "CJ Walet", "short_name": "CJ Walet", "start_url": "/", "display": "browser", "background_color": "#050f30", "theme_color": "#050f30", "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }, { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }

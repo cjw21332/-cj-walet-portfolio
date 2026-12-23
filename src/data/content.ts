@@ -3,17 +3,24 @@ export const EMAIL = 'waletcharlesjames3@gmail.com'
 export const PHONE = '0994-713-7570'
 export const FACEBOOK = 'https://www.facebook.com/its.charles.james'
 export const CV = '/Walet_Charles_James_CV.pdf'
+export const SITE = 'https://cjwalet.is-a.dev'
+
+export const codeUrl = (p: Project) => `https://github.com/${GITHUB}/${p.repo}${p.commit ? `/tree/${p.commit}` : ''}`
 
 export type Project = {
   name: string
   repo: string
+  /** Set while the version shown here is not on the default branch yet. A commit, so the link outlives the branch. */
+  commit?: string
   /** Month of the first commit on GitHub (YYYY-MM). Sorted newest first. */
   started: string
   platform: string
+  /** One or two short sentences for the counter. */
+  line: string
   summary: string
   stack: string[]
-  /** Folder in public/shots with manifest.json; source says where the screens came from. */
-  shots: string
+  /** Address under /work/, folder in public/shots, and key in cases.json. */
+  slug: string
   source: string
 }
 
@@ -22,19 +29,22 @@ export const projects: Project[] = [
   {
     name: 'PhysiqueQuest',
     repo: 'PhysiqueQuest',
-    shots: 'physiquequest',
-    source: 'from its UI test runs',
+    commit: '446a427e6f8231746ccf42258f4c0bf00e94822c',
+    slug: 'physiquequest',
+    line: 'Log sets, estimate the macros in a photographed meal, and ask an assistant that runs on a self-hosted model.',
+    source: 'from version 6.1.0, sample data',
     started: '2026-09',
     platform: 'Web + Android/iOS via Expo',
     summary:
-      'Mobile-first fitness app: a workout coach with camera form checks, a nutrition scanner and daily food log, quests, and an in-app assistant that runs on a self-hosted open-weight model instead of a paid AI API.',
+      'Mobile-first fitness app: a workout coach with experimental camera rep counting, a nutrition scanner and daily food log, quests, and an in-app assistant that runs on a self-hosted open-weight model instead of a paid AI API.',
     stack: ['Next.js', 'NestJS', 'MongoDB Atlas', 'Expo', 'Ollama', 'TypeScript'],
   },
   {
     name: 'Tri-Stone Construction',
     repo: 'Tristone',
-    shots: 'tristone',
-    source: 'from the repo docs',
+    slug: 'tristone',
+    line: 'One admin app for a construction business: projects, receipts, crew days, payroll and materials. The public website sits next to it.',
+    source: 'from the repo, sample data',
     started: '2025-10',
     platform: 'Web',
     summary:
@@ -42,21 +52,23 @@ export const projects: Project[] = [
     stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'shadcn/ui', 'Flask', 'MongoDB'],
   },
   {
-    name: 'UPC De Paro Church',
+    name: 'UPC Deparo Church',
     repo: 'upcdeparochurch',
-    shots: 'upc',
+    slug: 'upc',
+    line: 'Visitors fill in one form. Staff search, edit and export every registration to Excel or PDF.',
     source: 'local run, sample data',
     started: '2025-06',
     platform: 'Web',
     summary:
-      'Registration system for a parish: validated attendee and baptism forms, prayer requests, and an admin dashboard to filter, edit and delete submissions and export them to Excel or PDF.',
+      'Registration system for a church: one validated visitor form with baptism date and prayer request, and an admin dashboard to filter, edit and delete submissions and export them to Excel or PDF.',
     stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Flask', 'MongoDB', 'ExcelJS', 'jsPDF'],
   },
   {
     name: 'Choosedae',
     repo: 'Choosedae---full-system',
-    shots: 'choosedae',
-    source: 'from the repo docs',
+    slug: 'choosedae',
+    line: 'Online ordering for a soft-serve shop. Build a sundae in four steps and watch the price change as you go.',
+    source: 'from the repo, sample data',
     started: '2025-05',
     platform: 'Web',
     summary:
@@ -66,7 +78,8 @@ export const projects: Project[] = [
   {
     name: 'QCU Library Management System',
     repo: 'Library-Management-System',
-    shots: 'library',
+    slug: 'library',
+    line: 'Students borrow, renew and reserve study rooms. Librarians run circulation from the same system.',
     source: 'local run, demo data',
     started: '2025-04',
     platform: 'Web',
@@ -77,7 +90,8 @@ export const projects: Project[] = [
   {
     name: 'LOOK',
     repo: 'Look',
-    shots: 'look',
+    slug: 'look',
+    line: 'A job and events board for university students, with a separate side where companies post roles and review applicants.',
     source: 'local run, sample data',
     started: '2024-12',
     platform: 'Web',
@@ -88,8 +102,9 @@ export const projects: Project[] = [
   {
     name: 'Kai-Vegan POS',
     repo: 'kaivegan',
-    shots: 'kaivegan',
-    source: 'from the repo docs',
+    slug: 'kaivegan',
+    line: 'A till for a plant-based food stall. Tap the photos, take cash, print an 80 mm receipt.',
+    source: 'from the repo, sample data',
     started: '2024-11',
     platform: 'Web, phone and tablet',
     summary:
@@ -99,7 +114,9 @@ export const projects: Project[] = [
   {
     name: 'Cafe POS',
     repo: 'cafepos',
-    shots: 'cafepos',
+    commit: '5f566c66cbeb2f084e22ab193daadb65c5bee7ab',
+    slug: 'cafepos',
+    line: 'A café till that applies Senior and PWD discounts before VAT, with a manager screen for stock and prices.',
     source: 'local run, demo data',
     started: '2024-11',
     platform: 'Web',
@@ -113,7 +130,7 @@ export const experience = {
   role: 'IT Technician (Intern)',
   org: 'Concentrix',
   site: 'SM Megamall',
-  period: 'Sept 15, 2026 – Nov 5, 2026',
+  period: '15 Sep to 5 Nov 2026',
   summary: 'IT Operations intern who kept workstations running, resolved hardware and software issues, and handled computer deployments.',
   duties: [
     'Troubleshot and resolved internal hardware and software issues for end users',
@@ -131,30 +148,32 @@ export const skills: { group: string; items: string[] }[] = [
   { group: 'Tools', items: ['Git & GitHub', 'Vercel', 'AWS Amplify', 'Postman', 'XAMPP', 'Ollama'] },
 ]
 
-export type Cert = { title: string; issuer: string; date: string; file: string }
+/** `image` names two files in public/certificates: the full picture, and a 246 by 186 one ending in -small for the list. */
+export type Cert = { title: string; note: string; issuer: string; date: string; file: string; image: string }
+const aws = 'AWS Training and Certification'
 export const certs: Cert[] = [
-  { title: 'Foundations of Prompt Engineering', issuer: 'AWS Training & Certification', date: 'Jul 2025', file: 'Foundations of Prompt Engineering cert.pdf' },
-  { title: 'AWS ML Engineer – Associate (MLA-C01) Prep', issuer: 'AWS Training & Certification', date: 'Jul 2025', file: 'Machine Learning Engineering.pdf' },
-  { title: 'Intro to Generative AI: Art of the Possible', issuer: 'AWS Training & Certification', date: 'Jul 2025', file: 'Introduction to Generative AI - Art of the Possible.pdf' },
-  { title: 'AWS Amplify – Getting Started', issuer: 'AWS Training & Certification', date: 'Jul 2025', file: 'AWS Amplify Getting Started.pdf' },
-  { title: 'Amazon Q Developer – Getting Started', issuer: 'AWS Training & Certification', date: 'Jul 2025', file: 'Amazon Q Developer Getting Started.pdf' },
-  { title: 'Amazon Location Service – Getting Started', issuer: 'AWS Training & Certification', date: 'Jul 2025', file: 'Getting Started with Amazon Location Service.pdf' },
-  { title: 'AWS Developer – Associate (DVA-C02) Prep', issuer: 'AWS Training & Certification', date: 'Jul 2025', file: 'Certified Developer - Associate.pdf' },
-  { title: 'Fundamentals of Research & Capstone Writing', issuer: 'Quezon City University', date: 'Academic', file: 'Fundamentals of Research and Capstone Writing.pdf' },
-  { title: 'CyberSafety Seminar', issuer: 'Quezon City University', date: 'Academic', file: 'CyberSafety Seminar.pdf' },
+  { title: 'Foundations of Prompt Engineering', note: 'Course', issuer: aws, date: '1 Jul 2025', file: 'Foundations of Prompt Engineering cert.pdf', image: 'prompt-engineering' },
+  { title: 'Practice question set: AWS Machine Learning Engineer Associate', note: 'Exam practice', issuer: aws, date: '1 Jul 2025', file: 'Machine Learning Engineering.pdf', image: 'ml-engineer-practice' },
+  { title: 'Exam prep: AWS Developer Associate', note: 'Overview course', issuer: aws, date: '2 Jul 2025', file: 'Certified Developer - Associate.pdf', image: 'developer-prep' },
+  { title: 'Introduction to Generative AI: Art of the Possible', note: 'Course', issuer: aws, date: '2 Jul 2025', file: 'Introduction to Generative AI - Art of the Possible.pdf', image: 'generative-ai' },
+  { title: 'AWS Amplify Getting Started', note: 'Course', issuer: aws, date: '2 Jul 2025', file: 'AWS Amplify Getting Started.pdf', image: 'amplify' },
+  { title: 'Amazon Q Developer Getting Started', note: 'Course', issuer: aws, date: '2 Jul 2025', file: 'Amazon Q Developer Getting Started.pdf', image: 'q-developer' },
+  { title: 'Getting Started with Amazon Location Service', note: 'Course', issuer: aws, date: '2 Jul 2025', file: 'Getting Started with Amazon Location Service.pdf', image: 'location-service' },
+  { title: 'Fundamentals of Research and Capstone Writing', note: 'Webinar', issuer: 'National College of Business and Arts, Fairview', date: '12 Apr 2026', file: 'Fundamentals of Research and Capstone Writing.pdf', image: 'capstone-writing' },
+  { title: 'CyberSafety Seminar', note: 'Seminar', issuer: 'Quezon City University with Rotary Club of QC MediaTech and Maralabs', date: '7 Mar 2025', file: 'CyberSafety Seminar.pdf', image: 'cybersafety' },
 ]
 
 export const education = [
   {
     school: 'Quezon City University',
     degree: 'Bachelor of Science in Information Technology',
-    period: '4th year · expected 2027',
+    period: '4th year, graduating 2027',
     notes: ['Focus on software development, web technologies and database management.'],
   },
   {
     school: 'San Francisco High School',
-    degree: 'Senior High School, STEM strand (2021–2023) · Junior High School (2017–2021)',
-    period: '2017 – 2023',
+    degree: 'Senior High School, STEM strand (2021 to 2023), and Junior High School (2017 to 2021)',
+    period: '2017 to 2023',
     notes: ['With Honors, Grades 11 and 12', 'Leadership Awardee, Grade 12', 'Math Quiz Bee Overall Champion, Grade 10', 'With Honors, Grade 10'],
   },
 ]
